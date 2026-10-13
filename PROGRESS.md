@@ -6,7 +6,7 @@ Read `ctf-build-plan.md` (source of truth, already corrected). This file = per-p
 1. One phase at a time, in order. Stop after each; wait for confirmation before next.
 2. Decision not in the plan → ask in chat (don't assume).
 3. Phase 13 content: don't start until the 3 open items are answered.
-4. Commit + push each phase to `origin/main` (github.com/Yash-Awasthi/CTFplayground).
+4. Commit + push each phase to `origin/main` (github.com/Yash-Awasthi/CaseFilesplayground).
 
 ## Status
 - Phase 0 ✅ · P1–P7 ✅ · P8–P12 ✅ · P12.5 admin hardening ✅ · P13 content ✅ (30 real challenges, story per `PHASE13-story/ctf-story-bible.md`) · P14–P16 ✅

@@ -24,7 +24,7 @@ export interface SeedEventResult {
 
 /** Fixed dev-event roster: roll numbers 25115000–25115115 (116 participants). */
 export const DEV_EVENT: SeedEventOptions = {
-	name: 'Case Files — Dev Event',
+	name: 'CaseFiles — Dev Event',
 	slug: 'case-files-dev-2026',
 	durationSeconds: 4 * 60 * 60, // 4 hours
 	secretVersion: 'v1',

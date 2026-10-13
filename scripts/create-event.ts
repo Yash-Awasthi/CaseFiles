@@ -3,7 +3,7 @@
  * room), one participant per roll number with a random access code, and the 30
  * challenge rows mirrored from the challenge registry.
  *
- *   pnpm event:create --slug spring-2026 --name "Case Files — Spring 2026" \
+ *   pnpm event:create --slug spring-2026 --name "CaseFiles — Spring 2026" \
  *     --hours 3 --rolls 25115000-25115059 [--apply local|remote]
  *   (or --roster rolls.txt, one roll number per line)
  *

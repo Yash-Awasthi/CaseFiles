@@ -1,4 +1,4 @@
-# Case Files (CTF) — absorption plan
+# CaseFiles absorption plan
 
 Written 2026-09-12. Companion to the Astro + Cloudflare Workers app in this directory.
 

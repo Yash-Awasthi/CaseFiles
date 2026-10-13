@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  */
 test('replay: personalized challenge, client-side solve, reset changes investigator', async ({ page }) => {
 	await page.goto('/replay/');
-	await expect(page.getByRole('heading', { name: 'Case Files — Replay' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'CaseFiles — Replay' })).toBeVisible();
 
 	const investigator = page.locator('[data-investigator]');
 	await expect(investigator).toHaveText(/Investigator [0-9a-f]{8}/);

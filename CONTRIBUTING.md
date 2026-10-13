@@ -6,7 +6,7 @@ Noir-themed cybersecurity challenge platform.
 
 ```bash
 # Clone and setup
-git clone https://github.com/Yash-Awasthi/CTFplayground.git
+git clone https://github.com/Yash-Awasthi/CaseFilesplayground.git
 cd CTF
 npm install
 

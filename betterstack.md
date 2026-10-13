@@ -1,4 +1,4 @@
-# Better Stack: CTF (Case Files)
+# Better Stack: CaseFiles
 
 Upgrade plan built from the code itself (`package.json`, `astro.config.mjs`, `wrangler.jsonc`, `tsconfig.json`, the import graph across `src/`, `tests/` and `scripts/`, and CI). Target versions were read from the npm registry and nodejs.org on 2026-10-12. "Newest" includes beta/RC builds; "Stable" is the newest final release.
 
