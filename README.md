@@ -10,6 +10,14 @@ with a D1 database, on Astro.
 The story and puzzle design live in `PHASE13-story/ctf-story-bible.md`; how each slot plays and how
 it was verified is in `CHALLENGE-AUDIT.md`.
 
+---
+
+## 📸 Screenshots
+
+<a href="docs/screenshots/showcase.jpg"><img src="docs/screenshots/showcase.jpg" width="100%" alt="CaseFiles player login, player home, replay summary and admin dashboard"></a>
+
+---
+
 ## Stack
 
 Astro on Cloudflare Workers, D1 (SQLite) through Drizzle, a Durable Object per event for live
