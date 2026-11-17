@@ -9,7 +9,7 @@ const FORBIDDEN = [
   'ip_hash','ipHash','ownershipMap','matchedParticipantId','anti_cheat','antiCheat',
   'admin_actions','privateData','participantSeed','challengeSeed','attributionSeed','dev-only',
 ];
-let secretValues = [];
+const secretValues = [];
 if (existsSync('.dev.vars')) {
   for (const line of readFileSync('.dev.vars','utf8').split('\n')) {
     const m = line.match(/^[A-Z_]+="?([^"\n]+)"?/);

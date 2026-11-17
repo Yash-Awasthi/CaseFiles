@@ -1,0 +1,241 @@
+---
+/**
+ * Q04 — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
+ * layout and the route are separable and the route stays small. The markup is
+ * moved verbatim; every value it reads arrives as a prop.
+ */
+import type { ChallengePageContext } from '../../lib/challenge-page/context';
+import type { PublicChallengeData } from '../../lib/challenges';
+import type { getRevealedHints } from '../../lib/hints';
+import { MAX_HINTS } from '../../lib/hints';
+
+type RevealedHint = Awaited<ReturnType<typeof getRevealedHints>>[number];
+
+interface Props {
+	isQ4: NonNullable<ChallengePageContext['isQ4']>;
+	q4: NonNullable<ChallengePageContext['q4']>;
+	view: PublicChallengeData;
+	slug: string;
+	isSolved: boolean;
+	isCurrent: boolean;
+	now: Date;
+	nextHint: number;
+	revealedHints: RevealedHint[];
+}
+
+const {
+	q4,
+	view,
+	slug,
+	isSolved,
+	isCurrent,
+	now,
+	nextHint,
+	revealedHints,
+} = Astro.props;
+---
+
+		<main
+			class="mx-auto w-full max-w-2xl px-4 py-10"
+			data-challenge
+			data-slug={slug}
+			data-slot={view.slot}
+		>
+			<div class="overflow-hidden rounded border border-neutral-800 bg-neutral-900">
+
+				<!-- Registry portal header -->
+				<div class="border-b border-neutral-800 bg-neutral-950/60 px-7 py-5">
+					<p class="font-mono text-xs font-medium tracking-[0.25em] text-neutral-400 uppercase">
+						Pembridge District — Land &amp; Property Registry
+					</p>
+					<p class="mt-1 font-mono text-[10px] tracking-[0.18em] text-neutral-600 uppercase">
+						Public Records Search &nbsp;·&nbsp; Digitised Archive (1800–1999)
+					</p>
+				</div>
+
+				<!-- Search context bar -->
+				<div class="border-b border-neutral-800 bg-neutral-950/30 px-7 py-3">
+					<div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+						<span class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase">Query</span>
+						<span class="font-mono text-[10px] text-neutral-600">Address reference: EVD-71C-017</span>
+						<span class="ml-auto font-mono text-[10px] text-neutral-500">1 record found</span>
+					</div>
+				</div>
+
+				<!-- Property summary -->
+				<div class="border-b border-neutral-800 px-7 py-6">
+					<p class="mb-4 font-mono text-[10px] tracking-[0.25em] text-neutral-600 uppercase">Property Record</p>
+					<dl class="grid grid-cols-[8.5rem_1fr] gap-x-5 gap-y-2">
+						<dt class="font-mono text-[10px] tracking-[0.08em] text-neutral-600 uppercase self-start pt-px">Location</dt>
+						<dd class="font-mono text-xs text-neutral-300">Ashwick Industrial Quarter, Pembridge</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.08em] text-neutral-600 uppercase self-start pt-px">Property type</dt>
+						<dd class="font-mono text-xs text-neutral-500">Workshop lot with attached dwelling</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.08em] text-neutral-600 uppercase self-start pt-px">Transfer date</dt>
+						<dd class="font-mono text-xs text-neutral-500">14 November 1889</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.08em] text-neutral-600 uppercase self-start pt-px">Transfer type</dt>
+						<dd class="font-mono text-xs text-neutral-500">Estate dissolution — death of registered owner</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.08em] text-neutral-600 uppercase self-start pt-px">Record status</dt>
+						<dd class="font-mono text-[10px] text-neutral-500">Digitised — original held in county archive</dd>
+					</dl>
+				</div>
+
+				<!-- Deed reference + document contents -->
+				<div class="border-b border-neutral-800 px-7 py-6">
+					<p class="mb-4 font-mono text-[10px] tracking-[0.25em] text-neutral-600 uppercase">Original Instrument</p>
+
+					<!-- Filename / document reference card -->
+					<div class="mb-5 rounded border border-neutral-800 bg-neutral-950 px-4 py-3">
+						<p class="mb-1.5 font-mono text-[10px] tracking-[0.12em] text-neutral-500 uppercase">Document file</p>
+						<code class="break-all font-mono text-xs text-neutral-400">{q4.deedFilename}</code>
+					</div>
+
+					<!-- Scanned deed (archival paper appearance) -->
+					<div class="rounded border border-neutral-700/30 bg-[#f2ece0] px-6 py-6 text-neutral-900">
+
+						<!-- Deed heading -->
+						<p class="mb-1 text-center font-mono text-[11px] font-semibold tracking-[0.2em] text-neutral-800 uppercase">
+							Pembridge Municipal Registry
+						</p>
+						<p class="mb-0.5 text-center font-mono text-[10px] tracking-[0.15em] text-neutral-600 uppercase">
+							Property Transfer Record
+						</p>
+						<p class="mb-5 text-center font-mono text-[9px] tracking-[0.1em] text-neutral-500">
+							Instrument recorded: 14 November 1889 &nbsp;·&nbsp; Accession: {q4.accessionRef}
+						</p>
+
+						<div class="mb-5 border-t border-neutral-400/40"></div>
+
+						<!-- Deed body text -->
+						<p class="mb-3 text-[12px] leading-relaxed text-neutral-700">
+							Know all persons by these presents that the hereinafter described
+							property, situate in the Parish of Pembridge, County District, being
+							the workshop lot designated Ashwick Industrial Quarter (eastern
+							frontage, Lot 3), together with attached dwelling thereon erected,
+							is hereby transferred to the custody of Pembridge Municipal Council
+							by reason of the dissolution of the estate of the registered owner,
+							said owner having died without a surviving heir of majority.
+						</p>
+						<p class="mb-5 text-[12px] leading-relaxed text-neutral-700">
+							The estate contents and workshop materials are recorded under
+							separate inventory. Provenance of workshop objects is noted as
+							requiring independent verification prior to any disposition.
+							See attached inventory schedule.
+						</p>
+
+						<div class="mb-5 border-t border-neutral-400/40"></div>
+
+						<!-- Registry index table -->
+						<p class="mb-3 font-mono text-[10px] tracking-[0.18em] text-neutral-600 uppercase">
+							Registry Index — Persons on Record at Time of Transfer
+						</p>
+						<table class="w-full border-collapse font-mono text-[11px]">
+							<thead>
+								<tr class="border-b border-neutral-400/30">
+									<th class="pb-1.5 pr-6 text-left font-normal tracking-[0.08em] text-neutral-500 uppercase text-[9px]">Accession</th>
+									<th class="pb-1.5 text-left font-normal tracking-[0.08em] text-neutral-500 uppercase text-[9px]">Name</th>
+								</tr>
+							</thead>
+							<tbody>
+								{q4.registryIndex.map((entry) => (
+									<tr class="border-b border-neutral-300/20">
+										<td class="py-1.5 pr-6 text-neutral-500">{entry.ref}</td>
+										<td class="py-1.5 text-neutral-700">{entry.name}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+
+						<p class="mt-4 font-mono text-[9px] tracking-[0.08em] text-neutral-500">
+							Index entries reflect registration status at time of transfer only.
+							Subsequent transfers recorded separately. Estate inventory attached.
+						</p>
+
+					</div>
+				</div>
+
+				<!-- Revealed hints -->
+				<div
+					data-hints
+					class={`border-b border-neutral-800 px-7 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}
+				>
+					<ul class="space-y-2" data-hint-list>
+						{revealedHints.map((h) => (
+							<li class="flex gap-4" data-hint-number={h.hintNumber}>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<!-- Solved state -->
+				{isSolved && (
+					<div class="px-7 py-5">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							Owner identified. Property record filed. This entry is now read-only.
+						</p>
+					</div>
+				)}
+
+				<!-- Hint request + submit form -->
+				{isCurrent && (
+					<div class="px-7 py-6 space-y-5">
+						{nextHint <= MAX_HINTS && (
+							<div>
+								<button
+									type="button"
+									data-hint-button
+									data-next-hint={nextHint}
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+								>
+									Request assistance note {nextHint}
+									<span class="ml-1 text-neutral-600">— halves score</span>
+								</button>
+							</div>
+						)}
+						<div>
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+								Identify the Registered Owner
+							</p>
+							<form
+								data-submit-form
+								data-msg-verifying="Checking the registry…"
+								data-msg-correct="Owner identified. Record filed."
+								data-msg-incorrect="Name not confirmed. Check the deed reference and registry index."
+								data-msg-error="System error. Please try again."
+								data-btn-loading="Checking…"
+							>
+								<div class="flex gap-2">
+									<input
+										type="text"
+										name="answer"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder="First and last name of the registered owner"
+										aria-label="Registered owner name"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+									/>
+									<button
+										type="submit"
+										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100"
+									>
+										Submit
+									</button>
+								</div>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+							</form>
+						</div>
+					</div>
+				)}
+
+			</div>
+
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+				<span>PEMBRIDGE DISTRICT — LAND &amp; PROPERTY REGISTRY</span>
+				<span>PUBLIC RECORDS</span>
+			</div>
+		</main>

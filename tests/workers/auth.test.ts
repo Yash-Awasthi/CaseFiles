@@ -148,6 +148,49 @@ describe('sessions', () => {
 		).rejects.toThrow();
 	});
 
+	it('two logins racing each other still leave exactly one live session (m1.5.3)', async () => {
+		const { ev, p } = await setup(db);
+		// Both logins run before either finishes writing: this is the interleaving a
+		// second device produces. The partial unique index must settle it, whichever
+		// call wins.
+		const results = await Promise.allSettled([
+			createSession(db, { event: ev, participant: p }),
+			createSession(db, { event: ev, participant: p }),
+		]);
+
+		const active = await db
+			.select()
+			.from(sessions)
+			.where(and(eq(sessions.participantId, p.id), isNull(sessions.revokedAt)))
+			.all();
+		expect(active).toHaveLength(1); // the invariant, not "usually one"
+
+		// Whatever token survived is the only one that authenticates.
+		const alive = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value.rawToken] : []));
+		expect(alive.length).toBeGreaterThanOrEqual(1);
+		const valid = await Promise.all(alive.map((t) => findValidSession(db, t)));
+		expect(valid.filter((v) => v !== null)).toHaveLength(1);
+	});
+
+	it('the same interleaving with the revoke skipped is rejected by the index (m1.5.3)', async () => {
+		const { ev, p } = await setup(db);
+		// Two writers that both decided to insert without revoking first — the shape
+		// of two workers acting on a stale read.
+		const insert = (hash: string) =>
+			db
+				.insert(sessions)
+				.values({ eventId: ev.id, participantId: p.id, tokenHash: hash, expiresAt: new Date(Date.now() + 3_600_000) })
+				.run();
+		await insert('a'.repeat(64));
+		await expect(insert('b'.repeat(64))).rejects.toThrow();
+		const active = await db
+			.select()
+			.from(sessions)
+			.where(and(eq(sessions.participantId, p.id), isNull(sessions.revokedAt)))
+			.all();
+		expect(active).toHaveLength(1);
+	});
+
 	it('logout (revoke) invalidates the session', async () => {
 		const { ev, p } = await setup(db);
 		const { rawToken } = await createSession(db, { event: ev, participant: p });

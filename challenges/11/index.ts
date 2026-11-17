@@ -25,7 +25,6 @@
  *   role table (subtler variant — fills a gap rather than contradicting).
  */
 import { exactMatch } from '../../src/lib/challenges/validators';
-import { ALPHABETS } from '../../src/lib/crypto/constants';
 import type { ChallengeModule, GeneratedChallenge } from '../../src/lib/challenges/types';
 
 export interface Q11Public {

@@ -201,6 +201,38 @@ export async function getAdminOverview(db: DB, event: EventRow, now: Date = new 
 
 	const leaderboard = await getAdminLeaderboard(db, event.id);
 
+	// Shared-answer detection (m1.3.3). Ten slots have one answer for the whole
+	// roster, so two players submitting the same text is the only trace a copied
+	// answer leaves. The comparison uses the same normalization as submission
+	// validation (trim + lowercase, src/lib/validation/answer.ts).
+	// Attribution slots are excluded: they already have an ownership map, and a
+	// match there is recorded as a strike instead.
+	const normalized = sql<string>`lower(trim(${submissions.submittedAnswer}))`;
+	const sharedRows = await db
+		.select({
+			slot: challenges.slot,
+			answer: normalized,
+			players: sql<number>`COUNT(DISTINCT ${submissions.participantId})`,
+			rolls: sql<string>`group_concat(DISTINCT ${participants.rollNumber})`,
+		})
+		.from(submissions)
+		.innerJoin(challenges, eq(submissions.challengeId, challenges.id))
+		.innerJoin(participants, eq(submissions.participantId, participants.id))
+		.where(and(eq(submissions.eventId, event.id), eq(challenges.attributionEnabled, false)))
+		.groupBy(challenges.slot, normalized)
+		.having(sql`COUNT(DISTINCT ${submissions.participantId}) > 1`)
+		.orderBy(challenges.slot, normalized);
+
+	const sharedAnswers = sharedRows.map((r) => ({
+		slot: r.slot,
+		answer: r.answer,
+		players: Number(r.players),
+		rolls: r.rolls
+			.split(',')
+			.map((x) => Number(x))
+			.sort((a, b) => a - b),
+	}));
+
 	return {
 		event: { slug: event.slug, name: event.name, state: event.state },
 		timing,
@@ -210,6 +242,7 @@ export async function getAdminOverview(db: DB, event: EventRow, now: Date = new 
 		solveCounts,
 		firstBloods: bloods,
 		antiCheatEvents: antiCheat,
+		sharedAnswers,
 		recentSubmissions,
 		leaderboard,
 	};

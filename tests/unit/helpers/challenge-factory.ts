@@ -165,6 +165,8 @@ export function defineChallengeTests(config: ChallengeTestConfig) {
 
   // ── Custom tests ──────────────────────────────────────────────────────
   if (customTests) {
-    describe(`Q${slot} custom`, customTests);
+    describe(`Q${slot} custom`, () => {
+      customTests();
+    });
   }
 }

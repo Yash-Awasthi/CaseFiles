@@ -61,7 +61,7 @@ sealed record (30). The dev seed matches the modules. Hint penalty stays at 0.5.
 | 1-7 | Documents, HTML comment, faded ink, registry, robots.txt, directory IDOR, photo metadata | Played |
 | 8 | Catalogue search (SQL injection simulation), attributed origin | UI |
 | 9 | Archive viewer; suppressed row only inside the oversized CSV | UI, unit |
-| 10 | Doll photo against six register photos; answer is the matching file number | UI by eye, unit |
+| 10 | Doll photo against six register photos; answer is the matching file number | Unit reads the marks back out of the served SVG; UI |
 | 11 | Provenance portal, scope taken from localStorage | UI |
 | 12 | Password in an RFC 2047 base64 subject header; server-checked; file listing | Unit |
 | 13 | Redacted PDF with an intact text layer | Played |
@@ -74,7 +74,7 @@ sealed record (30). The dev seed matches the modules. Hint penalty stays at 0.5.
 | 20 | Symbol cipher with the key torn after M; margin word PEOPLE | Unit, all 116 players |
 | 21 | Audit log via UNION injection | Played |
 | 22 | Door and card logs; lost-card trap; personalised room | Solved from CSVs in unit, all 116 |
-| 23 | Tape WAV with name and box number painted above 3 kHz | Spectrum read back in unit, UI |
+| 23 | Tape WAV with name and box number painted above 3 kHz | Unit decodes the served WAV (text at 3–3.8 kHz, audible band blank); UI |
 | 24 | Case board quoting the player's findings, one miscopied; filed as NAME / true value | Unit, all 116 |
 | 25 | Issue number (one digit hidden) + weekday in pixels, zTXt sleeve, print stock | Unique for all 116, unit |
 | 26 | 400 files; four role files among exact-name namesakes, matched by converted handwriting | Unit |
@@ -85,6 +85,9 @@ sealed record (30). The dev seed matches the modules. Hint penalty stays at 0.5.
 
 ## Known limits
 
-- Fixed answers remain on 2, 4-7, 9, 13, 19 and 21 where the story depends on them; attribution
+- Fixed answers remain on 2, 4-7, 9, 13, 19, 20 and 21 where the story depends on them (measured in
+  `docs/ANSWER-MODEL.md`; this list previously omitted Q20); attribution
   covers 8, 15, 16, 17, 27, 28 and 29, and every answer from Q22 on is personalised.
-- Q26 enumeration takes about 35 seconds against local dev.
+- Q26 enumeration takes about 35 seconds against local dev. **Measured in m3.3
+  and fixed:** 400 evidence files now take 3.5 s cold / 3.3 s warm at concurrency 8
+  (1 D1 statement per file, was 4). `pnpm profile:q26`, numbers in `docs/PERF.md`.

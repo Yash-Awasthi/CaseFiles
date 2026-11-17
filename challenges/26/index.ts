@@ -63,7 +63,10 @@ const slotFor = (year: number) => Math.floor(((year - 1920) * FILES) / 96) + 1;
 
 function hash(n: number) {
 	let h = Math.imul(n ^ 0x9e3779b9, 2654435761);
-	return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0);
+	return () => {
+		h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909);
+		return h >>> 0;
+	};
 }
 
 function record(n: number, name: string, role: string, photo: string, hand: string, status: string, year = yearOf(n)) {

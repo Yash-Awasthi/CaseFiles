@@ -2,6 +2,12 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4321;
 
+// PW_BUILT=1 drives the BUILT worker (`wrangler dev` over dist/, served by
+// src/worker.ts) instead of `astro dev`. CI uses it (m2.1.1): a bundling error or
+// an asset-binding mistake is invisible under the dev server and fatal in
+// production, so the e2e gate has to exercise the artifact that ships.
+const BUILT = process.env.PW_BUILT === '1';
+
 export default defineConfig({
 	testDir: './tests/e2e',
 	// Serial: the small auth suite shares one dev server + local D1 (and a single
@@ -28,8 +34,11 @@ export default defineConfig({
 		// `astro dev` daemonizes (foreground process exits), which Playwright
 		// treats as "exited early"; `tail` keeps the webServer process alive.
 		// When a dev server is already up, reuseExistingServer skips this entirely.
-		command: 'pnpm dev && tail -f /dev/null',
+		// `wrangler dev` stays in the foreground, so it needs no keep-alive.
+		command: BUILT ? `wrangler dev --port ${PORT}` : 'pnpm dev && tail -f /dev/null',
 		url: `http://localhost:${PORT}`,
+		// Reuse is a local convenience only: in CI a stale server would hide exactly
+		// the build-time faults this mode exists to catch.
 		reuseExistingServer: !process.env.CI,
 		timeout: 120_000,
 	},

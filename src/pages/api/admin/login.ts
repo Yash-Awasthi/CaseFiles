@@ -7,6 +7,7 @@ import {
 } from '../../../lib/admin';
 import { allowAttempt } from '../../../lib/auth/rate-limit';
 import { RATE_LIMIT_PERIOD_SECONDS } from '../../../lib/auth/constants';
+import { logEvent } from '../../../lib/observability/log';
 
 export const prerender = false;
 
@@ -26,6 +27,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 	const ip = clientIp(request);
 	const ipHash = ip ? await hashIp(ip, env.RATE_LIMIT_SECRET) : null;
 	if (ipHash && !(await allowAttempt(env.ADMIN_LOGIN_LIMITER, ipHash))) {
+		logEvent({ actor: 'anonymous', action: 'admin.login', result: 'error', status: 429 });
 		return json({ error: 'rate_limited', retryAfterSeconds: RATE_LIMIT_PERIOD_SECONDS }, 429, { 'retry-after': String(RATE_LIMIT_PERIOD_SECONDS) });
 	}
 
@@ -36,10 +38,14 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
 	if (!verifyAdminPassword(env, password)) {
 		if (ipHash) await recordAdminFailure(db, ipHash);
+		// No identity in the line: a failed admin login is exactly when an attacker
+		// probes, and the log is the alert source for that (m2.5).
+		logEvent({ actor: 'anonymous', action: 'admin.login', result: 'error', status: 401 });
 		return json({ error: 'invalid_credentials' }, 401);
 	}
 
 	const { rawToken } = await createAdminSession(db);
 	setAdminCookie(cookies, rawToken);
+	logEvent({ actor: 'admin', action: 'admin.login', result: 'ok' });
 	return json({ ok: true }, 200);
 };

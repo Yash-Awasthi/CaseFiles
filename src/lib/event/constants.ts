@@ -1,4 +1,4 @@
-import { EVENT_STATES } from '../db/schema';
+import type { EVENT_STATES } from '../db/schema';
 
 export type EventState = (typeof EVENT_STATES)[number];
 

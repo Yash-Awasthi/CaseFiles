@@ -1,0 +1,211 @@
+---
+/**
+ * Q06 — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
+ * layout and the route are separable and the route stays small. The markup is
+ * moved verbatim; every value it reads arrives as a prop.
+ */
+import type { ChallengePageContext } from '../../lib/challenge-page/context';
+import type { PublicChallengeData } from '../../lib/challenges';
+import type { DirectoryEntry } from '../../../challenges/06/index';
+import type { getRevealedHints } from '../../lib/hints';
+import { MAX_HINTS } from '../../lib/hints';
+
+type RevealedHint = Awaited<ReturnType<typeof getRevealedHints>>[number];
+
+interface Props {
+	isQ6: NonNullable<ChallengePageContext['isQ6']>;
+	q6: NonNullable<ChallengePageContext['q6']>;
+	roll: ChallengePageContext['roll'];
+	view: PublicChallengeData;
+	slug: string;
+	isSolved: boolean;
+	isCurrent: boolean;
+	now: Date;
+	nextHint: number;
+	revealedHints: RevealedHint[];
+}
+
+const {
+	q6,
+	view,
+	slug,
+	isSolved,
+	isCurrent,
+	now,
+	nextHint,
+	revealedHints,
+	roll,
+} = Astro.props;
+---
+
+		<main
+			class="mx-auto w-full max-w-2xl px-4 py-10"
+			data-challenge
+			data-slug={slug}
+			data-slot={view.slot}
+		>
+			<!-- Investigation context strip -->
+			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-500">
+				<span class="tracking-[0.1em] uppercase">Case 71-C · Q06 Lead</span>
+				<span class="text-neutral-600">INV-{roll}</span>
+			</div>
+
+			<!-- Directory terminal frame -->
+			<div class="overflow-hidden rounded border border-neutral-700/50" style="background: #f0ece0; color: #2c2820; font-family: 'Courier New', Courier, monospace;">
+
+				<!-- Directory header banner -->
+				<div style="background: #2c2820; color: #d4c8a8; padding: 10px 20px;">
+					<p style="font-size: 13px; letter-spacing: 0.18em; font-weight: bold; text-transform: uppercase;">
+						Ashwick Trades Directory
+					</p>
+					<p style="font-size: 10px; color: #7a6e5a; margin-top: 2px; letter-spacing: 0.1em;">
+						Pembridge District Historical Records Office &nbsp;&middot;&nbsp; Artisan Register (1870–1895)
+					</p>
+				</div>
+
+				<!-- Sub-header / search context -->
+				<div style="background: #e0dace; border-bottom: 1px solid #c8c0b0; padding: 6px 20px; display: flex; justify-content: space-between; align-items: center;">
+					<span style="font-size: 10px; color: #5a4a2a; letter-spacing: 0.08em; text-transform: uppercase;">
+						Public index — partial listing
+					</span>
+					<span style="font-size: 10px; color: #8a7e6a; letter-spacing: 0.06em;">
+						Entries D-001 onwards
+					</span>
+				</div>
+
+				<!-- Directory listing table -->
+				<div style="padding: 20px;">
+					<table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+						<thead>
+							<tr style="border-bottom: 2px solid #c8c0b0;">
+								<th style="text-align: left; padding: 0 16px 6px 0; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #6a5e4a; font-weight: normal; white-space: nowrap;">Ref</th>
+								<th style="text-align: left; padding: 0 16px 6px 0; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #6a5e4a; font-weight: normal;">Name / Trading As</th>
+								<th style="text-align: left; padding: 0 16px 6px 0; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #6a5e4a; font-weight: normal;">Category</th>
+								<th style="text-align: left; padding: 0 0 6px 0; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #6a5e4a; font-weight: normal;">Active</th>
+							</tr>
+						</thead>
+						<tbody>
+							{q6.directoryEntries.map((entry: DirectoryEntry, i: number) => {
+								// Insert the gap marker between index 1 and 2 (after the 2 "before" entries)
+								const showGap = i === 2;
+								return (
+									<>
+										{showGap && (
+											<tr>
+												<td colspan={4} style="padding: 4px 0; color: #9a8e7a; font-size: 10px; letter-spacing: 0.08em; font-style: italic;">
+													— entry not in public index —
+												</td>
+											</tr>
+										)}
+										<tr style={`border-bottom: 1px solid #ddd8c8;`}>
+											<td style="padding: 6px 16px 6px 0; color: #5a4a2a; white-space: nowrap;">{entry.id}</td>
+											<td style="padding: 6px 16px 6px 0; color: #2c2820;">{entry.name}</td>
+											<td style="padding: 6px 16px 6px 0; color: #6a5e4a; font-size: 11px;">{entry.category}</td>
+											<td style="padding: 6px 0; color: #6a5e4a; font-size: 11px;">{entry.years}</td>
+										</tr>
+									</>
+								);
+							})}
+						</tbody>
+					</table>
+
+					<p style="margin-top: 16px; font-size: 10px; color: #8a7e6a; letter-spacing: 0.06em;">
+						Some entries are restricted or absent from this public listing. Access restricted records at:
+						<span style="color: #5a4a2a; font-weight: bold;">/{slug}/directory/D-XXX</span>
+					</p>
+				</div>
+
+				<!-- Directory footer -->
+				<div style="background: #e0dace; border-top: 1px solid #c8c0b0; padding: 8px 20px;">
+					<p style="font-size: 10px; color: #8a7e6a; letter-spacing: 0.06em;">
+						Ashwick Trades Directory &mdash; Pembridge District Records Office &mdash; Digitised 2004 (BPHA project)
+					</p>
+				</div>
+
+			</div>
+
+			<!-- Blackwood investigation controls -->
+			<div class="mt-4 overflow-hidden rounded border border-neutral-800 bg-neutral-900">
+
+				<!-- Revealed hints -->
+				<div
+					data-hints
+					class={`border-b border-neutral-800 px-7 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}
+				>
+					<ul class="space-y-2" data-hint-list>
+						{revealedHints.map((h) => (
+							<li class="flex gap-4" data-hint-number={h.hintNumber}>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<!-- Solved state -->
+				{isSolved && (
+					<div class="px-7 py-5">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							Contact identified. Record filed. This entry is now read-only.
+						</p>
+					</div>
+				)}
+
+				<!-- Hint request + submit form -->
+				{isCurrent && (
+					<div class="px-7 py-6 space-y-5">
+						{nextHint <= MAX_HINTS && (
+							<div>
+								<button
+									type="button"
+									data-hint-button
+									data-next-hint={nextHint}
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+								>
+									Request assistance note {nextHint}
+									<span class="ml-1 text-neutral-600">— halves score</span>
+								</button>
+							</div>
+						)}
+						<div>
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+								Identify the Suppressed Contact
+							</p>
+							<form
+								data-submit-form
+								data-msg-verifying="Querying the restricted index…"
+								data-msg-correct="Contact identified. Record filed."
+								data-msg-incorrect="Name not confirmed. Check the suppressed directory entry."
+								data-msg-error="System error. Please try again."
+								data-btn-loading="Checking…"
+							>
+								<div class="flex gap-2">
+									<input
+										type="text"
+										name="answer"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder="Full name of the suppressed contact"
+										aria-label="Suppressed contact name"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+									/>
+									<button
+										type="submit"
+										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100"
+									>
+										Submit
+									</button>
+								</div>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+							</form>
+						</div>
+					</div>
+				)}
+
+			</div>
+
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+				<span>ASHWICK TRADES DIRECTORY — PEMBRIDGE DISTRICT RECORDS</span>
+				<span>FILE 71-C</span>
+			</div>
+		</main>

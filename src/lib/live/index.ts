@@ -1,6 +1,7 @@
 import { createDb } from '../db/client';
 import { SESSION_COOKIE } from '../auth/constants';
 import { findValidSession } from '../auth/sessions';
+import { logError } from '../observability/log';
 
 export { EventLive, type LiveFrame } from './event-live';
 
@@ -13,13 +14,43 @@ function liveStub(env: Env, eventId: number) {
 /**
  * Push freshly committed D1 changes to connected players. Never throws: the write
  * already succeeded, and clients recover anything missed from D1 on reconnect.
+ *
+ * A failure is still logged (alert A4, docs/ALERTS.md) because the socket is the
+ * primary path — the SSE and polling fallbacks cover the players, but a silent
+ * sync failure would make the fallback look like the normal state.
  */
 export async function syncLive(env: Env, eventId: number): Promise<void> {
 	try {
 		await liveStub(env, eventId).sync(eventId);
 	} catch (e) {
-		console.error('live sync failed', e);
+		logError({ actor: 'system', action: 'live.sync', detail: { eventId } }, e);
 	}
+}
+
+/**
+ * Open a WebSocket to the event's live channel from inside the Worker.
+ *
+ * Used by the SSE fallback (`/api/events/stream`), which would otherwise re-read
+ * D1 every few seconds per connected client: measured at ~46 queries per client
+ * per minute versus ~0.7 for a socket (`docs/PERF.md`, `pnpm load:live`). Proxying
+ * the DO's frames into `text/event-stream` keeps one code path for "what changed"
+ * and costs nothing while the event is quiet.
+ *
+ * Returns the raw 101 response so the caller can attach to `webSocket`, or a
+ * non-101 response if the object refused the upgrade.
+ */
+export async function openLiveUpgrade(
+	env: Env,
+	eventId: number,
+	cursors: { fb: number; ann: number },
+): Promise<Response> {
+	const target = new URL('https://live/connect');
+	target.searchParams.set('event', String(eventId));
+	target.searchParams.set('fb', String(cursors.fb));
+	target.searchParams.set('ann', String(cursors.ann));
+	return liveStub(env, eventId).fetch(
+		new Request(target, { headers: { upgrade: 'websocket', connection: 'Upgrade' } }),
+	);
 }
 
 function readCookie(request: Request, name: string): string | undefined {

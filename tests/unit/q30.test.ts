@@ -163,7 +163,9 @@ describe('Q30 capstone properties', () => {
 		const points = allSlots.map(s => getChallengeBySlot(s)!.metadata.basePoints);
 		expect(Math.max(...points)).toBe(600);
 		expect(getChallengeBySlot(30)!.metadata.basePoints).toBe(600);
-		points.slice(1).forEach((p, i) => expect(p).toBeGreaterThanOrEqual(points[i]));
+		points.slice(1).forEach((p, i) => {
+			expect(p).toBeGreaterThanOrEqual(points[i]);
+		});
 	});
 	it('is the only challenge with tier "capstone"', () => {
 		const allSlots = Array.from({ length: 30 }, (_, i) => i + 1);

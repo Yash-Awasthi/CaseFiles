@@ -11,12 +11,13 @@
  * the only copy of the codes: hand each player their line, keep it private.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { getAllChallenges } from '../src/lib/challenges/registry';
 import { hashAccessCode } from '../src/lib/auth/credentials';
+import { assertReissuable, reissueSql } from '../src/lib/event/reissue';
 import { CODENAME_POOL } from '../challenges/shared/codenames';
 import { MAX_EVENT_DURATION_SECONDS } from '../src/lib/event/constants';
 
@@ -61,15 +62,86 @@ function readRolls(): number[] {
 	return rolls;
 }
 
+function wranglerBin(): string {
+	// `wrangler/bin/wrangler.js` is not in the package's exports map, so resolve the
+	// package.json (which is) and read its bin entry instead.
+	const pkgPath = createRequire(import.meta.url).resolve('wrangler/package.json');
+	const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { bin?: string | Record<string, string> };
+	const rel = typeof pkg.bin === 'string' ? pkg.bin : pkg.bin?.wrangler;
+	if (!rel) fail('the wrangler package exposes no bin entry');
+	return join(dirname(pkgPath), rel);
+}
+
+/** Run one query against the target database and return its rows. */
+function queryRows(apply: string, command: string): Record<string, unknown>[] {
+	const out = execFileSync(
+		process.execPath,
+		[wranglerBin(), 'd1', 'execute', 'case-files-db', `--${apply}`, '--json', '--command', command],
+		{ encoding: 'utf8' },
+	);
+	try {
+		return (JSON.parse(out) as { results?: Record<string, unknown>[] }[])[0]?.results ?? [];
+	} catch {
+		fail(`could not read the ${apply} database (wrangler printed something that is not JSON)`);
+	}
+}
+
+/**
+ * `--reissue`: replace every access code for an existing event.
+ *
+ * Refuses unless the event is READY (see src/lib/event/reissue.ts) and keeps the
+ * previous list as `access-codes.pre-reissue.csv`, because the CSV is the only
+ * copy of the codes and a re-issue invalidates every one already handed out.
+ */
+async function reissue(slug: string, apply: string | undefined) {
+	if (!/^[a-z0-9][a-z0-9-]{2,62}$/.test(slug)) fail('--slug must be lowercase letters, digits and dashes');
+	const target = apply ?? 'remote';
+	const dir = join('events', slug);
+	const csvPath = join(dir, 'access-codes.csv');
+	if (!existsSync(csvPath)) fail(`${csvPath} is missing: re-issue needs the roster of roll numbers it holds`);
+
+	const rolls = readFileSync(csvPath, 'utf8')
+		.split(/\r?\n/)
+		.slice(1)
+		.map((l) => Number(l.split(',')[0]))
+		.filter((n) => Number.isSafeInteger(n) && n > 0);
+	if (rolls.length === 0) fail(`${csvPath} has no roll numbers`);
+
+	const state = String(queryRows(target, `SELECT state FROM events WHERE slug = ${sql(slug)};`)[0]?.state ?? '');
+	if (!state) fail(`event ${slug} not found in the ${target} database`);
+	assertReissuable(state);
+
+	const codes = rolls.map((roll) => ({ roll, code: newCode() }));
+	const hashes = await Promise.all(codes.map(async (c) => ({ roll: c.roll, hash: await hashAccessCode(c.code) })));
+	const sqlPath = join(dir, 'reissue.sql');
+	writeFileSync(sqlPath, reissueSql(slug, hashes));
+
+	const previous = join(dir, 'access-codes.pre-reissue.csv');
+	renameSync(csvPath, previous);
+	writeFileSync(csvPath, ['roll_number,access_code', ...codes.map((c) => `${c.roll},${c.code}`)].join('\n') + '\n');
+	console.log(`Re-issued ${codes.length} codes for ${slug} (state ${state}). Previous list: ${previous}. Guarded SQL: ${sqlPath}.`);
+
+	if (apply) {
+		execFileSync(
+			process.execPath,
+			[wranglerBin(), 'd1', 'execute', 'case-files-db', `--${apply}`, '--file', sqlPath],
+			{ stdio: 'inherit' },
+		);
+		console.log(`Applied to the ${apply} database.`);
+	}
+}
+
 async function main() {
 	const slug = arg('slug') ?? fail('--slug is required');
 	if (!/^[a-z0-9][a-z0-9-]{2,62}$/.test(slug)) fail('--slug must be lowercase letters, digits and dashes');
+	const apply = arg('apply');
+	if (apply && apply !== 'local' && apply !== 'remote') fail('--apply must be local or remote');
+	if (process.argv.includes('--reissue')) return reissue(slug, apply);
+
 	const name = arg('name') ?? fail('--name is required');
 	const hours = Number(arg('hours') ?? '3');
 	const duration = Math.round(hours * 3600);
 	if (!(duration > 0 && duration <= MAX_EVENT_DURATION_SECONDS)) fail(`--hours must be between 0 and ${MAX_EVENT_DURATION_SECONDS / 3600}`);
-	const apply = arg('apply');
-	if (apply && apply !== 'local' && apply !== 'remote') fail('--apply must be local or remote');
 	const rolls = readRolls();
 
 	const dir = join('events', slug);
@@ -92,7 +164,7 @@ async function main() {
 	console.log(`Wrote ${dir}/setup.sql and ${dir}/access-codes.csv (${codes.length} participants, ${getAllChallenges().length} challenges).`);
 
 	if (apply) {
-		const wrangler = createRequire(import.meta.url).resolve('wrangler/bin/wrangler.js');
+		const wrangler = wranglerBin();
 		execFileSync(process.execPath, [wrangler, 'd1', 'execute', 'case-files-db', `--${apply}`, '--file', join(dir, 'setup.sql')], { stdio: 'inherit' });
 		console.log(`Applied to the ${apply} database. Players log in at /${slug}/login with their roll number and access code.`);
 	}

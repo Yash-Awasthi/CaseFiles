@@ -1,0 +1,12 @@
+{
+  "note": "Measured bytes of dist/. --check fails when a section grows more than 10% over `base`; --update may only raise a section with --force.",
+  "measuredAt": "2026-11-24T16:59:06.457Z",
+  "tolerance": 0.1,
+  "base": {
+    "total": 1791718,
+    "sections": {
+      "client": 79797,
+      "server": 1711921
+    }
+  }
+}

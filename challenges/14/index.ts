@@ -46,9 +46,14 @@ export function encodeDate(date: string, shift: number): string {
 	const digits = layer1.replace(/-/g, '').split('');
 	const pairs = digits.map((d, i) => d + (NOISE[i] ?? ''));
 	let pos = 0;
+	let cursor = pos;
 	return layer1
 		.split('-')
-		.map((part) => pairs.slice(pos, (pos += part.length)).join(''))
+		.map((part) => {
+			const out = pairs.slice(cursor, cursor + part.length).join('');
+			cursor += part.length;
+			return out;
+		})
 		.join('-');
 }
 

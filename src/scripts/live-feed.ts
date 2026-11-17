@@ -77,7 +77,12 @@ export async function startLiveFeed({ onStateChange }: FeedOptions = {}) {
 			} catch {
 				/* offline: next tick retries against D1 */
 			}
-		}, 6000);
+			// 30 s, not 6 s (m3.2). This is the third path, reached only when both the
+			// socket and SSE fail, and every tick costs one authenticated request: the
+			// session lookup dominates it (~5 D1 statements per tick, measured with
+			// `pnpm load:live --mode poll`). Nothing is missed — cursors make each read
+			// conditional — so the only cost of the slower tick is a later toast.
+		}, 30_000);
 	};
 
 	const connectSse = () => {

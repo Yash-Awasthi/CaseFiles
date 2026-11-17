@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import type { DB } from '../db/client';
 import { adminActions, events } from '../db/schema';
 import type { EventRow } from '../auth/types';
+import { logError, logEvent } from '../observability/log';
 import {
 	ACTOR_ADMIN,
 	ACTOR_SYSTEM,
@@ -21,21 +22,42 @@ async function loadEvent(db: DB, eventId: number): Promise<EventRow> {
 	return row;
 }
 
+/**
+ * Write the audit row AND the structured log line for one event transition.
+ *
+ * Two records for one fact, on purpose: `admin_actions` is the durable history an
+ * operator reads after the event, and the log line is what an alert fires on
+ * during it. Keeping both in one function means a new transition cannot be
+ * audited without also becoming observable.
+ */
 async function audit(
 	db: DB,
 	args: {
 		eventId: number;
+		slug: string;
 		actionType: string;
 		actor: string;
 		metadata?: Record<string, unknown>;
 	},
 ): Promise<void> {
-	await db.insert(adminActions).values({
-		eventId: args.eventId,
-		actionType: args.actionType,
-		actor: args.actor,
-		payload: args.metadata ? JSON.stringify(args.metadata) : null,
-	});
+	try {
+		await db.insert(adminActions).values({
+			eventId: args.eventId,
+			actionType: args.actionType,
+			actor: args.actor,
+			payload: args.metadata ? JSON.stringify(args.metadata) : null,
+		});
+		logEvent({
+			event_slug: args.slug,
+			actor: args.actor === ACTOR_SYSTEM ? 'system' : 'admin',
+			action: `event.${args.actionType}`,
+			result: 'ok',
+			detail: args.metadata as Record<string, string | number | boolean> | undefined,
+		});
+	} catch (error) {
+		logError({ event_slug: args.slug, actor: 'system', action: `event.${args.actionType}` }, error);
+		throw error;
+	}
 }
 
 /**
@@ -63,6 +85,7 @@ async function advance(
 
 	await audit(db, {
 		eventId,
+		slug: event.slug,
 		actionType,
 		actor,
 		metadata: { oldState: event.state, newState: to, ...extraMeta },
@@ -96,6 +119,7 @@ export async function startEvent(
 
 	await audit(db, {
 		eventId,
+		slug: event.slug,
 		actionType: EVENT_ACTIONS.started,
 		actor,
 		metadata: {
@@ -152,6 +176,7 @@ export async function setEventDuration(
 		.where(eq(events.id, eventId));
 	await audit(db, {
 		eventId,
+		slug: event.slug,
 		actionType: EVENT_ACTIONS.durationChanged,
 		actor,
 		metadata: {
@@ -189,6 +214,7 @@ export async function extendEvent(
 		.where(and(eq(events.id, eventId), eq(events.state, 'LIVE')));
 	await audit(db, {
 		eventId,
+		slug: event.slug,
 		actionType: EVENT_ACTIONS.extended,
 		actor,
 		metadata: {
@@ -224,6 +250,7 @@ export async function ensureCurrentEventState(
 	if (frozen.length > 0) {
 		await audit(db, {
 			eventId: event.id,
+			slug: event.slug,
 			actionType: EVENT_ACTIONS.autoFreeze,
 			actor: ACTOR_SYSTEM,
 			metadata: { oldState: 'LIVE', newState: 'FROZEN', endsAt },

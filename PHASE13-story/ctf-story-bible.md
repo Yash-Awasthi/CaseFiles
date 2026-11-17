@@ -367,31 +367,454 @@ WELCOME, [CODENAME].
 
 ---
 
+## 21. Batch 1 — Q1–8 Full Scene Design
+*Goal of this batch: make the player care about Mira and the collection.*
+
+### Q1 · CASE 71-C
+- **Opening scene:** Blackwood internal terminal, first login. Muted institutional UI, nothing dramatic.
+- **Artifact/system:** Personnel login + case assignment queue.
+- **Why accessed:** Routine onboarding/reassignment — participant's first day.
+- **Initially believes:** Standard cold-case reassignment.
+- **Actually discovers:** A codename is silently generated and attached to the session, logged as "operational ID," no explanation offered — reads as boilerplate.
+- **Technique:** System-generated personalization, no puzzle.
+- **Solving process:** None — proceed past onboarding into the case file.
+- **Answer:** n/a — codename stored server-side.
+- **Connection from prev:** none, start.
+- **Connection to next:** case file becomes accessible.
+- **Hidden Q29 contribution:** none directly — this is the payload Q30 needs, whose significance is only explained retroactively by Q29.
+
+### Q2 · ELEVEN YEARS COLD
+- **Opening scene:** Mira's official Blackwood case file — polished, bureaucratic, cold tone.
+- **Artifact/system:** The report itself. "Investigator: M. Castellan (contractor). Status: Unsolved, archived."
+- **Why accessed:** Just assigned in Q1.
+- **Initially believes:** Ordinary missing-person report.
+- **Actually discovers:** A reference field renders as `[REDACTED]` — page source contains an HTML comment left in by whoever last edited the file, exposing the real internal case ID.
+- **Technique:** HTML/source inspection.
+- **Solving process:** View source, find the comment.
+- **Answer:** internal case number (personalized).
+- **Connection from prev:** file received.
+- **Connection to next:** case ID unlocks Mira's personal effects locker.
+- **Hidden Q29 contribution:** none — deliberately clean, establishes not every challenge hides something yet.
+
+### Q3 · THE LAST NOTEBOOK
+- **Opening scene:** Scanned-evidence viewer — grainy scan, zoom/rotate tools, real archive-scanner feel.
+- **Artifact/system:** Mira's personal notebook, recovered from Vale-estate effects.
+- **Why accessed:** Case ID unlocks her effects locker.
+- **Initially believes:** Routine appraisal notes.
+- **Actually discovers:** A water-damaged, partially legible address, reconstructable from visible fragments and postal marks. Also: Mira repeatedly underlines the word "THE" in otherwise unremarkable sentences — an unexplained tic.
+- **Technique:** Image investigation.
+- **Solving process:** Zoom on the scan, cross-reference legible digits/street fragments against a postal-district list available elsewhere in-app.
+- **Answer:** estate address.
+- **Connection from prev:** locker access.
+- **Connection to next:** address becomes searchable in property records.
+- **Hidden Q29 contribution:** the underlined "THE" pattern — logged, unexplained until Q29.
+
+### Q4 · MARROW
+- **Opening scene:** Municipal property-record portal — deliberately unglamorous, old government-table aesthetic.
+- **Artifact/system:** Ownership history for the address, plus a downloadable scan.
+- **Why accessed:** Searched the Q3 address.
+- **Initially believes:** Routine ownership lookup.
+- **Actually discovers:** The downloaded file's name contains an accession number, resolvable via a name registry on the same portal, to **Josiah Marrow** — first historical name.
+- **Technique:** Filename inspection + cross-reference.
+- **Solving process:** Notice the filename isn't a generic export, look up the accession number in the registry search.
+- **Answer:** JOSIAH MARROW.
+- **Connection from prev:** address search.
+- **Connection to next:** Marrow's name is searchable, leads to a local-history site.
+- **Hidden Q29 contribution:** none — kept clean as the historical anchor point.
+
+### Q5 · THE WORKSHOP
+- **Opening scene:** A defunct-looking, volunteer-maintained local-history site — dead-link aesthetic, one enthusiast's pet project.
+- **Artifact/system:** A page about "old craftsmen of the town" that no longer appears in navigation.
+- **Why accessed:** Searching Marrow's name surfaces this as the only public record.
+- **Initially believes:** Amateur local history, dead end.
+- **Actually discovers:** `robots.txt` disallows a path that still resolves — a page about Marrow's workshop, with lore that's slightly too specific to be comfortable (no anomaly confirmed yet, just unease).
+- **Technique:** robots.txt / hidden path discovery.
+- **Solving process:** Check `robots.txt`, visit the disallowed path directly.
+- **Answer:** workshop name.
+- **Connection from prev:** Marrow lookup.
+- **Connection to next:** the workshop page references a client list.
+- **Hidden Q29 contribution:** the hidden path's URL carries an unexplained archival ID prefix.
+
+### Q6 · THE DIRECTORY
+- **Opening scene:** Digitized historical telephone directory, sequential-lookup interface, old-tech styling.
+- **Artifact/system:** Directory entries, numerically indexed.
+- **Why accessed:** Workshop page referenced a client list tied to directory entries.
+- **Initially believes:** Simple lookup for Marrow's known associates.
+- **Actually discovers:** One entry has been removed from the visible list but is still reachable by walking adjacent entry IDs — belongs to a contact later tied to the Vale estate.
+- **Technique:** Parameter enumeration / IDOR.
+- **Solving process:** Notice sequential IDs in the URL, walk the missing numbers.
+- **Answer:** contact name.
+- **Connection from prev:** workshop's client list.
+- **Connection to next:** contact is named in an estate photograph.
+- **Hidden Q29 contribution:** the removed entry carries an anomalous file extension in its record.
+
+### Q7 · SEVEN
+- **Opening scene:** Blackwood's photographic evidence viewer — clean forensic tool, metadata panel visible.
+- **Artifact/system:** Estate photograph, captioned with six names, visibly containing seven figures.
+- **Why accessed:** Q6's contact is named in the caption.
+- **Initially believes:** Minor captioning error.
+- **Actually discovers:** EXIF places the photo somewhere other than its caption's claimed location; visual inspection confirms an uncaptioned seventh figure at the frame's edge.
+- **Technique:** EXIF + visual inspection.
+- **Solving process:** Pull metadata, cross-check against the claimed location, spot the discrepancy.
+- **Answer:** true location.
+- **Connection from prev:** contact appears in photo.
+- **Connection to next:** true location ties to an auction house.
+- **Hidden Q29 contribution:** none new — but flag for build: this exact asset is the one that mutates for Q16 (same image, second state, must be swappable server-side).
+
+### Q8 · LOT 47
+- **Opening scene:** Old auction-house catalogue system — clunky, database-search UI, forgotten-government-software energy.
+- **Artifact/system:** Auction catalogue, searchable by lot number/keyword.
+- **Why accessed:** Photo's true location matches this auction house.
+- **Initially believes:** Routine search for Vale-estate-adjacent lots.
+- **Actually discovers:** Normal search doesn't return Lot 47. A basic SQL injection surfaces the hidden record — Lot 47's listed origin date predates Silas Vale's birth.
+- **Technique:** beginner SQL injection.
+- **Solving process:** Try a standard bypass (`' OR 1=1--`-style) on the search field.
+- **Answer:** Lot 47's origin phrase/date.
+- **Connection from prev:** location leads here.
+- **Connection to next:** Lot 47's anomaly demands the full catalogue.
+- **Hidden Q29 contribution:** none — this is Act 1's closing beat: Mira wasn't investigating an ordinary estate.
+
+**Batch 1 asset flags for build:** Q7's photograph must exist as two swappable states (base + Q16-mutated) tied to solve state, not randomized. Q3's "THE" underline pattern, Q5's ID prefix, and Q6's file extension are inert flavor at this stage — they only matter once Q29's correlation terminal exists; don't let hint text for Q3/5/6 reference them.
+
+---
+
+## 22. Batch 2 — Q9–15 Full Scene Design
+*Goal: make Daniel likable, make the collection disturbing.*
+
+### Q9 · THE CATALOGUE
+- **Opening scene:** Downloaded Vale-estate archive — local file-browser feel, hundreds of files.
+- **Artifact/system:** ZIP of estate inventory — photos, receipts, junk mixed in deliberately.
+- **Why accessed:** Lot 47's anomaly (Q8) demands the full catalogue for context.
+- **Initially believes:** Massive but mundane inventory dump.
+- **Actually discovers:** One file's checksum doesn't match its stated inventory record — points to a hidden catalogue entry for Lot 47 absent from the visible list.
+- **Technique:** ZIP/archive investigation + checksum comparison.
+- **Solving process:** Extract archive, compare file listing against checksums, open the inconsistent entry.
+- **Answer:** Lot 47's catalogue ID.
+- **Connection from prev:** catalogue anomaly from Q8.
+- **Connection to next:** catalogue entry contains doll photographs.
+- **Hidden Q29 contribution:** none — deliberately clean transition beat.
+
+### Q10 · DOLL NUMBER SIX
+- **Opening scene:** Side-by-side evidence-comparison tool, forensic styling.
+- **Artifact/system:** Doll catalogue photographs + an archived 1978 missing-woman photo.
+- **Why accessed:** Catalogue entry contains the doll images.
+- **Initially believes:** Coincidental resemblance, nothing more.
+- **Actually discovers:** Identical clothing damage and a unique personal object match exactly between doll and missing woman. Separately, the catalogue numbering sequence skips one impossible value.
+- **Technique:** Visual comparison.
+- **Solving process:** Enlarge and compare images, cross-reference the woman's case file for the matching detail.
+- **Answer:** doll number (e.g. Doll #6).
+- **Connection from prev:** catalogue entry.
+- **Connection to next:** doll's provenance record needs checking.
+- **Hidden Q29 contribution:** the skipped catalogue-number value.
+
+### Q11 · VERIFIED
+- **Opening scene:** Provenance-verification portal — official-looking, green checkmarks, "VERIFIED" badges throughout.
+- **Artifact/system:** Doll #6's ownership chain, marked complete.
+- **Why accessed:** Tracing the doll's history.
+- **Initially believes:** The system's "verified" status is trustworthy.
+- **Actually discovers:** "Verified" is a client-side flag. Inspecting the page's state/DevTools reveals a suppressed owner entry missing from the visible chain.
+- **Technique:** Client-side state manipulation.
+- **Solving process:** Inspect page source/local state, locate the hidden field, reveal the suppressed owner.
+- **Answer:** previous owner's name.
+- **Connection from prev:** doll traced.
+- **Connection to next:** that owner is only reachable through Daniel.
+- **Hidden Q29 contribution:** none — this beat builds general distrust of interfaces, not a literal fragment.
+
+### Q12 · DANIEL REYES
+- **Opening scene:** Blackwood inbox — a new-message notification, plus a link to an external archive portal.
+- **Artifact/system:** Daniel's first message + his personal archive portal.
+- **Why accessed:** The suppressed owner connects to Daniel, who reaches out proactively, sounding genuinely concerned.
+- **Initially believes:** Daniel is a credible colleague of Mira's, trying to help.
+- **Actually discovers:** His portal uses weak/reused credentials — recoverable from a detail he casually mentions in his own message (cross-referenced with something in Mira's notebook).
+- **Technique:** weak/reused credential guessing.
+- **Solving process:** Cross-reference Daniel's message against Mira's notes, try the resulting value as a login.
+- **Answer:** unlocked archive filename.
+- **Connection from prev:** owner chain leads to Daniel.
+- **Connection to next:** his archive holds a redacted PDF about the missing owner.
+- **Hidden Q29 contribution:** none — this is where Daniel becomes a real character; writing must land as trustworthy, not suspicious.
+
+### Q13 · REDACTED
+- **Opening scene:** Historical report PDF viewer.
+- **Artifact/system:** A report on the previously vanished owner, name blacked out.
+- **Why accessed:** Found inside Daniel's archive.
+- **Initially believes:** The redaction is real, name unrecoverable.
+- **Actually discovers:** The black box is a visual overlay, not text removal — extractable via text-layer selection.
+- **Technique:** improper PDF redaction / text extraction.
+- **Solving process:** Select/extract the text layer underneath the box.
+- **Answer:** owner's name.
+- **Connection from prev:** Daniel's archive.
+- **Connection to next:** this owner's acquisition date lives in a ledger.
+- **Hidden Q29 contribution:** none.
+
+### Q14 · BEFORE VALE
+- **Opening scene:** Digitized acquisition ledger, old handwritten/typed scan.
+- **Artifact/system:** A ledger entry with an encoded or malformed date field.
+- **Why accessed:** Need this owner's acquisition date.
+- **Initially believes:** An old bookkeeping quirk, nothing more.
+- **Actually discovers:** The date is encoded through a short layered cipher; decoding it produces a date that predates Vale's confirmed acquisition — proof Lot 47 existed before Vale.
+- **Technique:** layered beginner encoding.
+- **Solving process:** Recognize the encoding pattern, decode in sequence (e.g. two simple passes).
+- **Answer:** the impossible date.
+- **Connection from prev:** owner's record.
+- **Connection to next:** the anomaly demands an explanation — Daniel supplies a memo.
+- **Hidden Q29 contribution:** leftover, unused decoded characters after the date is extracted.
+
+### Q15 · A REASONABLE EXPLANATION
+- **Opening scene:** Daniel's formal memorandum — professional, persuasive tone.
+- **Artifact/system:** the memo document.
+- **Why accessed:** Needs an explanation for the impossible date.
+- **Initially believes:** Daniel's account (Mira misread cataloguing errors, became obsessed) fully closes the anomaly.
+- **Actually discovers:** Source inspection reveals an abandoned earlier draft, containing one sentence contradicting the published version.
+- **Technique:** HTML/source inspection.
+- **Solving process:** View source, diff the visible text against the embedded draft content.
+- **Answer:** the contradictory phrase.
+- **Connection from prev:** the impossible date needs an explanation.
+- **Connection to next:** the contradiction motivates re-checking earlier evidence — the Q7 photo.
+- **Hidden Q29 contribution:** none — this is the Act 2 → Act 3 pivot.
+
+**Batch 2 flags for build:** Daniel's copy in Q12/Q15 must read warm and credible — no suspicious phrasing yet. Save all unease for Act 3.
+
+---
+
+## 23. Batch 3 — Q16–20 Full Scene Design
+*Goal: the strongest altered-artifact moments.*
+
+### Q16 · THERE WERE SIX
+- **Opening scene:** the same photographic viewer as Q7, re-accessed.
+- **Artifact/system:** the Q7 photograph, now in its second state.
+- **Why accessed:** contradiction from Q15 prompts re-checking old evidence.
+- **Initially believes:** this is the same photo already solved, nothing to find.
+- **Actually discovers:** six figures now, not seven; metadata timestamp has also changed; the interface gives no acknowledgment.
+- **Technique:** metadata diff / visual re-inspection.
+- **Solving process:** compare current state against what was recorded earlier, note the discrepancies.
+- **Answer:** the changed timestamp value.
+- **Connection from prev:** revisit prompted by Q15's contradiction.
+- **Connection to next:** if this changed, other evidence might have too.
+- **Hidden Q29 contribution:** none — this challenge itself is the payload, not a fragment source.
+
+### Q17 · LAST MODIFIED
+- **Opening scene:** the supposedly abandoned Vale-collection website (object #9, §10).
+- **Artifact/system:** the "defunct" site itself.
+- **Why accessed:** testing whether other sources have changed too.
+- **Initially believes:** untouched since Mira's disappearance, if not longer.
+- **Actually discovers:** HTTP headers show the page updated repeatedly after Mira vanished.
+- **Technique:** HTTP header inspection / cached-version comparison.
+- **Solving process:** check response headers, compare against any cached/archived copy available.
+- **Answer:** the update date.
+- **Connection from prev:** pattern-testing after Q16.
+- **Connection to next:** implies something is still active — a voicemail arrives.
+- **Hidden Q29 contribution:** none.
+
+### Q18 · FOR YOU
+- **Opening scene:** Blackwood voicemail player.
+- **Artifact/system:** a voicemail attributed to Daniel.
+- **Why accessed:** arrives unprompted, tied to recent activity.
+- **Initially believes:** Daniel checking in, business as usual.
+- **Actually discovers:** the message references a detail the participant personally uncovered in Q11 — personalized, something Daniel shouldn't know unless he's watching in real time.
+- **Technique:** audio review + personalization check.
+- **Solving process:** listen closely, extract the specific referenced phrase.
+- **Answer:** the spoken phrase.
+- **Connection from prev:** site activity implies observation.
+- **Connection to next:** prompts re-checking Daniel's own files.
+- **Hidden Q29 contribution:** a faint background tone/pattern in the audio.
+
+### Q19 · THE SAME FILE
+- **Opening scene:** Daniel's archive portal, revisited.
+- **Artifact/system:** a previously seen file, identical filename.
+- **Why accessed:** the voicemail's unease prompts re-checking Daniel's materials.
+- **Initially believes:** nothing here has changed.
+- **Actually discovers:** the hash differs from what was recorded earlier; diffing isolates one altered sentence.
+- **Technique:** hash comparison / file diff.
+- **Solving process:** compare current content/hash against earlier notes, isolate the change.
+- **Answer:** the changed sentence.
+- **Connection from prev:** re-checking Daniel after Q18.
+- **Connection to next:** the pattern of change demands Mira's own account of the phenomenon.
+- **Hidden Q29 contribution:** none.
+
+### Q20 · MIRA REMEMBERED
+- **Opening scene:** newly recovered notebook pages, later than Q3.
+- **Artifact/system:** Mira's late-stage notes, escalating tone.
+- **Why accessed:** need to know if Mira experienced this too.
+- **Initially believes:** more routine appraisal notes.
+- **Actually discovers:** Mira describes the exact phenomenon just experienced — records rewriting, Daniel insisting nothing changed. A cipher hides her final observation.
+- **Technique:** substitution cipher / contextual decoding.
+- **Solving process:** match the cipher key (inferable from earlier notebook conventions), decode the final line.
+- **Answer:** IT CHANGES WHEN OBSERVED.
+- **Connection from prev:** Q19's confirmed pattern, seeking Mira's account.
+- **Connection to next:** evidence reacts to investigators — participant pivots to harder, less mutable evidence (access logs).
+- **Hidden Q29 contribution:** deliberately unused symbols left over in the cipher.
+
+**Batch 3 flags for build:** Q16's asset is the confirmed second state of Q7's image (server-side swap on solve state, not random). Q18's voicemail script needs a template variable pulling the participant's own Q11 answer.
+
+---
+
+## 24. Batch 4 — Q21–24 Full Scene Design
+*Goal: make Daniel's false conviction airtight.*
+
+### Q21 · ACCESS GRANTED
+- **Opening scene:** Blackwood/archive audit system, database UI.
+- **Artifact/system:** access logs.
+- **Why accessed:** participant stops trusting mutable evidence, pivots to hard logs.
+- **Initially believes:** a normal access-log lookup, nothing hidden.
+- **Actually discovers:** elevated/privileged entries aren't shown in the standard UI; a second, differently-targeted SQL injection surfaces the hidden audit table — the account belongs to Daniel.
+- **Technique:** beginner SQL injection (second instance, different target than Q8).
+- **Solving process:** apply the same class of injection to a different search field, targeting the audit table.
+- **Answer:** the access timestamp.
+- **Connection from prev:** distrust carried over from Act 3.
+- **Connection to next:** the timestamp needs checking against Daniel's claimed whereabouts.
+- **Hidden Q29 contribution:** none.
+
+### Q22 · THE ALIBI
+- **Opening scene:** timeline-reconstruction board — visual timeline/map tool.
+- **Artifact/system:** Daniel's statement, transit data, access logs.
+- **Why accessed:** cross-referencing Q21's timestamp against his story.
+- **Initially believes:** Daniel's alibi should hold, if he's innocent.
+- **Actually discovers:** transit records, access logs, and his statement can't all be true — an impossible time window.
+- **Technique:** timeline reconstruction / cross-referencing.
+- **Solving process:** plot all three sources on one timeline, spot the contradiction.
+- **Answer:** the location he was actually at.
+- **Connection from prev:** Q21's timestamp.
+- **Connection to next:** the alibi break motivates recovering damaged audio evidence.
+- **Hidden Q29 contribution:** none.
+
+### Q23 · HER LAST RECORDING
+- **Opening scene:** damaged-audio evidence laboratory.
+- **Artifact/system:** Mira's recovered, damaged recording.
+- **Why accessed:** the alibi collapse motivates finding direct evidence.
+- **Initially believes:** the recording may be unrecoverable.
+- **Actually discovers:** basic audio forensics (isolate channel / slow playback / spectrogram) restores the segment where Mira names the person she fears.
+- **Technique:** beginner audio forensics.
+- **Solving process:** apply the provided technique to recover the segment.
+- **Answer:** DANIEL.
+- **Connection from prev:** alibi break.
+- **Connection to next:** the full evidence set converges for the accusation.
+- **Hidden Q29 contribution:** none.
+
+### Q24 · CASE CLOSED
+- **Opening scene:** Blackwood case-resolution board — motive/means/opportunity laid out visually.
+- **Artifact/system:** the assembled case file, drawing on Q21–23 and earlier threads.
+- **Why accessed:** natural endpoint of the accusation arc.
+- **Initially believes:** this is the moment they're meant to feel fully convinced — by design.
+- **Actually discovers:** nothing new. Pure synthesis. Submitting "Daniel Reyes" is accepted. A false-victory screen plays, then hard-cuts into an error: **"ARCHIVE ERROR. 1 UNINDEXED RECORD FOUND."**
+- **Technique:** none — synthesis/combination of prior answers.
+- **Solving process:** review the case board, submit the name.
+- **Answer:** DANIEL REYES.
+- **Connection from prev:** Q21–23 threads converge.
+- **Connection to next:** the archive error immediately opens Q25 — no chapter break.
+- **Hidden Q29 contribution:** none — this challenge is the false peak the rest of the game undermines.
+
+**Batch 4 flags for build:** the Q24 success screen must directly chain into Q25's trigger text — no menu, no pause, the error appears as part of the same beat.
+
+---
+
+## 25. Batch 5 — Q25–27 Full Scene Design
+*Goal: destroy the conviction with exactly three revelations.*
+
+### Q25 · UNINDEXED
+- **Opening scene:** Blackwood archive error screen, immediately following Q24.
+- **Artifact/system:** the "unindexed record" — a 1963 photograph.
+- **Why accessed:** system-forced, appears automatically after case closure.
+- **Initially believes:** probably a filing glitch, unrelated to the case.
+- **Actually discovers:** the photograph shows "Daniel Reyes," same name and signature style, dated 1963 — decades before the just-convicted Daniel could exist. Multiple independent sources (paper stock, print context, documentation) confirm the date.
+- **Technique:** multi-source metadata verification.
+- **Solving process:** cross-check date claims across the photo's physical/print details and accompanying documentation.
+- **Answer:** 1963.
+- **Connection from prev:** forced by Q24's error.
+- **Connection to next:** prompts searching for other "Daniel Reyes" records.
+- **Hidden Q29 contribution:** an archival mark on the photograph's reverse side.
+
+### Q26 · DANIEL REYES, AGAIN
+- **Opening scene:** historical personnel archive — Blackwood's own internal HR-style records.
+- **Artifact/system:** multiple personnel files across decades.
+- **Why accessed:** searching for other "Daniel Reyes" instances after Q25.
+- **Initially believes:** probably one duplicate record, a clerical mixup.
+- **Actually discovers:** archive enumeration surfaces several distinct records — same name, occupation, phrases, and handwriting characteristics, different faces, spanning decades.
+- **Technique:** archive traversal + pattern correlation.
+- **Solving process:** enumerate archive entries, count the distinct individuals sharing the identity.
+- **Answer:** the number of Daniel identities found.
+- **Connection from prev:** the 1963 photo prompts the search.
+- **Connection to next:** the pattern needs an explanation — Mira already found one.
+- **Hidden Q29 contribution:** none — this beat is a core narrative turn, not a fragment source.
+
+### Q27 · FOLLOW THE NAMES
+- **Opening scene:** Mira's final concealed document.
+- **Artifact/system:** a scan/document with structural anomalies (margins, spacing).
+- **Why accessed:** need to know if Mira reached the same realization.
+- **Initially believes:** this will be a straightforward final note.
+- **Actually discovers:** her message is distributed across scan content, margin marks, and document structure — reconstructing it reveals: "Stop looking for people. Follow the names."
+- **Technique:** steganography-lite / structural extraction.
+- **Solving process:** notice the spacing/margin pattern doesn't match ordinary writing, extract the hidden message via that structure.
+- **Answer:** FOLLOW THE NAMES.
+- **Connection from prev:** the search for an explanation.
+- **Connection to next:** directly motivates the Q28 search.
+- **Hidden Q29 contribution:** spacing/formatting anomalies in the message — the last of the ten fragments.
+
+**Batch 5 flags for build:** each of these three answers must stay small and specific, never a monologue — matches the Sherlock-style-inconsistency requirement locked earlier.
+
+---
+
+## 26. Batch 6 — Q28 Full Scene Design
+*Designed separately: the Ledger as a major experience.*
+
+### Q28 · THE LEDGER
+- **Opening scene:** an unknown historical records system, reached by following "names not people."
+- **Artifact/system:** a corrupted, fragmented historical database.
+- **Why accessed:** Q27's instruction directs the search here.
+- **Initially believes:** possibly another dead-end archive.
+- **Actually discovers:** an empty five-column role template (Collector / Subject / Investigator / Witness / Successor) that must be filled using names and dates recovered across the whole game. Completing it reveals 150+ years of repeating cycles, including the participant's own case as an incomplete current row.
+- **Technique:** database investigation + corrupted-data reconstruction + historical correlation.
+- **Solving process:** populate the role table from prior answers; on completion the interface reveals the current row with Witness/Successor marked `PENDING`; answer the prompt "identify the role currently unassigned in this case."
+- **Answer:** SUCCESSOR.
+- **Connection from prev:** Q27's instruction.
+- **Connection to next:** the current row's incompleteness sets up Q29 and Q30.
+- **Hidden Q29 contribution:** the Ledger's incomplete doctrine field — the tenth fragment.
+
+*(Full player-facing prompt text and table layout already locked — see §16.)*
+
+---
+
+## 27. Batch 7 — Q29 Full Scene Design
+*Deserves the most design time of the entire CTF.*
+
+### Q29 · THE INVESTIGATION MUST CONTINUE
+- **Opening scene:** a Blackwood evidence-correlation terminal, visually distinct from the rest of the platform, explicitly framed as drawing on the whole case.
+- **Artifact/system:** a correlation board presenting the ten previously-logged secondary anomalies (from Q3, Q5, Q6, Q10, Q14, Q18, Q20, Q25, Q27, Q28).
+- **Why accessed:** appears automatically once Q28 is solved.
+- **Initially believes:** might just be a summary/review screen.
+- **Actually discovers:** correlating the ten fragments assembles a five-line doctrine ("PEOPLE CHANGE. NAMES REMAIN. RECORDS CHANGE. ROLES REMAIN. THE INVESTIGATION MUST CONTINUE."). The terminal then asks the participant to name the *system* responsible, not quote the doctrine.
+- **Technique:** cross-challenge synthesis / correlation.
+- **Solving process:** review each of the ten fragments (only present if genuinely found during play — no re-serving skipped content), assemble the doctrine, infer the responsible system's name from its function.
+- **Answer:** THE CONTINUITY.
+- **Connection from prev:** the Ledger's incomplete row prompts the final correlation.
+- **Connection to next:** interface hard-cuts — Blackwood branding removed, replaced by the Continuity shell for Q30.
+- **Hidden Q29 contribution:** n/a — this challenge is the payoff, not a source.
+
+*(Exact anomaly table and doctrine text already locked — see §17.)*
+
+---
+
+## 28. Batch 8 — Q30 Full Scene Design
+*Keep it extremely simple.*
+
+### Q30 · CURRENT
+- **Opening scene:** a bare Continuity terminal — no Blackwood branding, minimal UI.
+- **Artifact/system:** one incomplete record (Collector / Subject / Investigator / Witness complete, Successor pending).
+- **Why accessed:** forced transition immediately after Q29.
+- **Initially believes:** likely tries obvious answers — the game has spent 29 questions framing "Subject" as a missing person (Mira, Daniel, Vale).
+- **Actually discovers:** all of those are wrong. "Subject" refers to themselves — the codename assigned silently at Q1, never referenced again except in small persistent UI chrome.
+- **Technique:** recall — no puzzle mechanic.
+- **Solving process:** realize the prompt refers to the participant, not a case target; locate/recall their codename.
+- **Answer:** the participant's own codename (exact match, case-insensitive, trimmed).
+- **Connection from prev:** forced by Q29's interface flip.
+- **Connection to next:** none — final challenge.
+- **Hidden Q29 contribution:** n/a — this challenge closes the loop Q29 opened.
+
+*(Exact screen text and wrong-answer behavior already locked — see §19.)*
+
+---
+
 ## Open flags for build
 
 - Q29 requires each contributing challenge's `generator.ts` to emit a secondary personalized fragment beyond its visible answer — flag in Phase 5 interface design.
 - Q28's `SUCCESSOR` answer and Q30's codename must be validated per-participant, not globally — both draw on session-specific state, not static content.
 - Silent Decade and collection-mechanism ambiguity are intentional — do not resolve them in any challenge text, hint, or ending copy.
-
----
-
-## As built (differences from the design above)
-
-- **Q10** compares Doll #6 with six photographs from the 1978 missing-persons register; the answer is
-  the matching file number, and the register skips entry 071.
-- **Q18** names the owner this player uncovered at Q11; the carrier tone spells NAMES REMAIN.
-- **Q23** hides DANIEL and a deposit-box number in the recording's spectrum; the box number is the answer.
-- **Q25** dates to a personalised day in 1968–1975 (Cycle 3) and is stamped TC-III-W.
-- **Q26** holds one Daniel Reyes file per cycle (1952, 1971, 1994, 2015); the 1952 file assists the Ilves inquiry.
-- **Q27** carries Mira's last two sentences and ROLES REMAIN in zero-width characters.
-- **Q28** is rebuilt from the case: Cycle 2 Collector is Edgar Holt (Q13), Cycle 3 Collector and Subject
-  are the player's own Q11 and Q10 answers, Cycle 3 Witness is Daniel Reyes (Q25 stamp), Cycle 5
-  Successor is the player's codename. The answer is the reference of the open role, TC-VI-S-NNNN.
-- **Q29** doctrine nouns come from Q20 (PEOPLE), Q18 (NAMES), Q14 (RECORDS), Q27 (ROLES); the Q28 note
-  supplies the verbs and the final line. The terminal's VERIFY shows the initials T. C. and a
-  countersign enciphered under THE CONTINUITY; the countersign in clear is the answer.
-- **Q24** files DANIEL REYES with the true value of the one exhibit the board miscopied.
-- **Q25** has no printed date: issue number with a hidden digit, weekday, zTXt sleeve, print stock.
-- **Q27** hides a Ledger folio in Mira's last words; it is the answer and the folio Q28 opens at.
-- **Q30** unseals the current record: SUBJECT is the player's codename, WITNESS the man currently
-  answering to Daniel Reyes. The answer is both.

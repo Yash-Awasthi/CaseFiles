@@ -2,10 +2,10 @@ import { and, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { freshDb, type Db } from './db';
 import { antiCheatEvents, challenges, events, participants } from '../../src/lib/db/schema';
-import { DEV_EVENT, seedEvent } from '../../src/lib/db/seed';
+import { DEV_EVENT, seedEvent } from '../helpers/seed';
 import { syncChallengeRows } from '../../src/lib/challenges/sync';
 import { generateChallengeForParticipant, getEventRoster } from '../../src/lib/challenges';
-import { ATTRIBUTION_SLOTS } from '../../src/lib/challenges/placeholders';
+import { ATTRIBUTION_SLOTS } from '../helpers/attribution';
 import { processSubmission } from '../../src/lib/submission';
 import { getStrikeCount } from '../../src/lib/anti-cheat';
 import type { EventRow, ParticipantRow } from '../../src/lib/auth/types';
@@ -13,7 +13,7 @@ import type { EventRow, ParticipantRow } from '../../src/lib/auth/types';
 const ENV = { EVENT_SECRET: 'phase5-test-secret-DO-NOT-USE-00000000' };
 const STARTED = new Date('2026-07-08T10:00:00Z');
 const A_SLOT = ATTRIBUTION_SLOTS[0]; // 8
-const B_SLOT = ATTRIBUTION_SLOTS[1]; // 16
+const B_SLOT = ATTRIBUTION_SLOTS[1]; // 15
 
 let db: Db;
 let event: EventRow;

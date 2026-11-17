@@ -1,16 +1,9 @@
-import { execSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
+import { sql, sqlVerified } from './helpers/db';
 
 const SLUG = 'case-files-dev-2026';
 const ROLL = '25115030';
-
-// Drive the dev event state directly (no admin API yet). Restore READY after.
-function sql(command: string) {
-	execSync(
-		`pnpm exec wrangler d1 execute case-files-db --local --command ${JSON.stringify(command)}`,
-		{ cwd: process.cwd(), stdio: 'ignore' },
-	);
-}
+const stateCheck = `SELECT state FROM events WHERE slug='${SLUG}'`;
 
 async function loginAndOpenHome(page: import('@playwright/test').Page) {
 	await page.goto(`/${SLUG}/login`);
@@ -21,9 +14,18 @@ async function loginAndOpenHome(page: import('@playwright/test').Page) {
 }
 
 test.beforeAll(() => {
-	sql(`UPDATE events SET state='LIVE', started_at=unixepoch(), duration_seconds=3600 WHERE slug='${SLUG}';`);
+	// Prove the write landed: the server and this process share one SQLite file.
+	sqlVerified(
+		`UPDATE events SET state='LIVE', started_at=unixepoch(), duration_seconds=3600 WHERE slug='${SLUG}';`,
+		stateCheck,
+		'LIVE',
+	);
 	// Ensure this participant starts at challenge 1 (default), unlocked slot = 1.
-	sql(`UPDATE participants SET current_challenge=1 WHERE roll_number=${ROLL};`);
+	sqlVerified(
+		`UPDATE participants SET current_challenge=1 WHERE roll_number=${ROLL};`,
+		`SELECT current_challenge FROM participants WHERE roll_number=${ROLL}`,
+		'1',
+	);
 });
 
 test.afterAll(() => {
@@ -33,13 +35,17 @@ test.afterAll(() => {
 test('LIVE → open current challenge → stable content → future locked', async ({ page }) => {
 	await loginAndOpenHome(page);
 
-	// Home links to the current challenge.
-	const link = page.getByRole('link', { name: /Go to challenge 1/ });
+	// Home links to the current challenge. Assert the href, not the CTA copy:
+		// the copy is presentation, the href is the contract.
+	const link = page.locator(`a[href$="/${SLUG}/challenge/1"]`).first();
 	await expect(link).toBeVisible();
 	await link.click();
 
 	await page.waitForURL(`**/${SLUG}/challenge/1`);
-	await expect(page.getByText('INTERNAL MEMORANDUM')).toBeVisible();
+	// The rendered challenge, identified by the attributes the page owns.
+	const challenge = page.locator('[data-challenge][data-slot="1"]');
+	await expect(challenge).toBeVisible();
+	await expect(challenge).toHaveAttribute('data-slot', '1');
 
 	// Capture the personalized token, then reload → identical (deterministic).
 	const tokenLocator = page.locator('dt:text-is("Session") + dd');
@@ -52,7 +58,7 @@ test('LIVE → open current challenge → stable content → future locked', asy
 	// Future challenge locked → URL manipulation redirects back to current (1).
 	await page.goto(`/${SLUG}/challenge/2`);
 	await page.waitForURL(`**/${SLUG}/challenge/1`);
-	await expect(page.getByText('INTERNAL MEMORANDUM')).toBeVisible();
+	await expect(page.locator('[data-challenge][data-slot="1"]')).toBeVisible();
 
 	// API enforces the same progression guard (slot 2 locked → 403).
 	const res = await page.request.get(`/api/challenges/2`);

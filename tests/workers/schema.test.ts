@@ -9,7 +9,7 @@ import {
 	participants,
 	solves,
 } from '../../src/lib/db/schema';
-import { DEV_EVENT, seedEvent } from '../../src/lib/db/seed';
+import { DEV_EVENT, seedEvent } from '../helpers/seed';
 
 async function addChallenge(db: Db, eventId: number, slot = 1) {
 	const [c] = await db

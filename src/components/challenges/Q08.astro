@@ -1,0 +1,280 @@
+---
+/**
+ * Q08 — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
+ * layout and the route are separable and the route stays small. The markup is
+ * moved verbatim; every value it reads arrives as a prop.
+ */
+import type { ChallengePageContext } from '../../lib/challenge-page/context';
+import type { PublicChallengeData } from '../../lib/challenges';
+import type { getRevealedHints } from '../../lib/hints';
+import { MAX_HINTS } from '../../lib/hints';
+
+type RevealedHint = Awaited<ReturnType<typeof getRevealedHints>>[number];
+
+interface Props {
+	isQ8: NonNullable<ChallengePageContext['isQ8']>;
+	q8: NonNullable<ChallengePageContext['q8']>;
+	roll: ChallengePageContext['roll'];
+	view: PublicChallengeData;
+	slug: string;
+	isSolved: boolean;
+	isCurrent: boolean;
+	now: Date;
+	nextHint: number;
+	revealedHints: RevealedHint[];
+}
+
+const {
+	q8,
+	view,
+	slug,
+	isSolved,
+	isCurrent,
+	now,
+	nextHint,
+	revealedHints,
+	roll,
+} = Astro.props;
+---
+
+		<main
+			class="mx-auto w-full max-w-2xl px-4 py-10"
+			data-challenge
+			data-slug={slug}
+			data-slot={view.slot}
+		>
+			<!-- Investigation context strip -->
+			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-500">
+				<span class="tracking-[0.1em] uppercase">Case 71-C · Q08 Lead — Auction Archive</span>
+				<span class="text-neutral-600">INV-{roll}</span>
+			</div>
+
+			<!-- Legacy portal frame -->
+			<div class="overflow-hidden rounded border border-neutral-600/40">
+
+				<!-- Portal header (old-school grey-blue aesthetic) -->
+				<div style="background: #2f3640; color: #c8cfd8; padding: 10px 20px;">
+					<div style="display: flex; align-items: baseline; justify-content: space-between;">
+						<div>
+							<p style="font-size: 14px; font-weight: bold; font-family: Arial, Helvetica, sans-serif; letter-spacing: 0.02em;">
+								Sovereign Auction House
+							</p>
+							<p style="font-size: 10px; color: #7a8a98; margin-top: 2px; font-family: Arial, Helvetica, sans-serif; letter-spacing: 0.04em;">
+								Legacy Catalogue System &nbsp;&bull;&nbsp; Archive Access Portal
+							</p>
+						</div>
+						<span style="font-size: 10px; color: #4a5a68; font-family: 'Courier New', monospace;">
+							{q8.catalogueRef}
+						</span>
+					</div>
+				</div>
+
+				<!-- Navigation bar (static, period-accurate) -->
+				<div style="background: #3a4450; border-bottom: 1px solid #2a3440; padding: 5px 20px; display: flex; gap: 20px;">
+					<span style="font-size: 11px; font-family: Arial, sans-serif; color: #8a9aaa; font-weight: bold;">Browse</span>
+					<span style="font-size: 11px; font-family: Arial, sans-serif; color: #5a6a78;">Search</span>
+					<span style="font-size: 11px; font-family: Arial, sans-serif; color: #5a6a78;">About</span>
+					<span style="font-size: 11px; font-family: Arial, sans-serif; color: #5a6a78;">Contact</span>
+				</div>
+
+				<!-- Main catalogue body -->
+				<div style="background: #f2f0ea; color: #1e2028; font-family: Arial, Helvetica, sans-serif;">
+
+					<!-- Page title + estate notice -->
+					<div style="background: #e8e4dc; border-bottom: 1px solid #d0ccc0; padding: 12px 20px;">
+						<p style="font-size: 13px; font-weight: bold; color: #1e2028;">Vale Estate Sale — Catalogue Archive</p>
+						<p style="font-size: 11px; color: #5a5848; margin-top: 2px;">
+							Auction completed. Full lot listing archived for legal and estate reference purposes.
+							This catalogue is maintained under the Sovereign Auction House Records Retention Policy.
+						</p>
+					</div>
+
+					<!-- Search form -->
+					<div style="padding: 14px 20px; border-bottom: 1px solid #d8d4cc;">
+						<p style="font-size: 11px; color: #3a3828; font-weight: bold; margin-bottom: 6px;">Search catalogue:</p>
+						<div style="display: flex; gap: 8px; align-items: center;">
+							<input
+								id="q8-search-input"
+								type="text"
+								placeholder="Enter lot number or keyword…"
+								style="font-size: 12px; font-family: 'Courier New', monospace; border: 1px solid #b0aca0; background: #ffffff; color: #1e2028; padding: 4px 8px; flex: 1; outline: none;"
+							/>
+							<button
+								id="q8-search-btn"
+								style="font-size: 11px; font-family: Arial, sans-serif; background: #2f3640; color: #c8cfd8; border: 1px solid #1e2028; padding: 5px 14px; cursor: pointer; white-space: nowrap;"
+							>
+								Search
+							</button>
+						</div>
+						<p id="q8-search-note" style="font-size: 10px; color: #8a8878; margin-top: 5px;">
+							Displaying public lots only. Some entries may be restricted.
+						</p>
+					</div>
+
+					<!-- Results area -->
+					<div id="q8-results" style="padding: 14px 20px 6px;">
+
+						<!-- Default lot table — always shown initially, replaced by search results -->
+						<div id="q8-lot-table">
+							<p style="font-size: 11px; font-weight: bold; color: #3a3828; margin-bottom: 8px;">
+								Showing 5 of 47 lots &mdash; public index
+							</p>
+							<table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+								<thead>
+									<tr style="background: #dddac8; border-bottom: 2px solid #b0aca0;">
+										<th style="text-align: left; padding: 5px 10px 5px 0; color: #3a3828; font-weight: bold; white-space: nowrap;">Lot #</th>
+										<th style="text-align: left; padding: 5px 10px 5px 0; color: #3a3828; font-weight: bold;">Description</th>
+										<th style="text-align: left; padding: 5px 10px 5px 0; color: #3a3828; font-weight: bold;">Origin</th>
+										<th style="text-align: left; padding: 5px 0 5px 0; color: #3a3828; font-weight: bold;">Status</th>
+									</tr>
+								</thead>
+								<tbody id="q8-lot-tbody">
+									<tr style="border-bottom: 1px solid #d0ccc0;">
+										<td style="padding: 5px 10px 5px 0; color: #4a4838; white-space: nowrap;">44</td>
+										<td style="padding: 5px 10px 5px 0; color: #1e2028;">Oak Writing Table, c.1890</td>
+										<td style="padding: 5px 10px 5px 0; color: #5a5848; font-size: 10px;">ACQUIRED 1912, VALE ESTATE PURCHASE</td>
+										<td style="padding: 5px 0; color: #4a5848; font-size: 10px;">SOLD</td>
+									</tr>
+									<tr style="border-bottom: 1px solid #d0ccc0;">
+										<td style="padding: 5px 10px 5px 0; color: #4a4838; white-space: nowrap;">45</td>
+										<td style="padding: 5px 10px 5px 0; color: #1e2028;">Silver Candelabra (pair)</td>
+										<td style="padding: 5px 10px 5px 0; color: #5a5848; font-size: 10px;">ACQUIRED 1928, PRIVATE COLLECTION</td>
+										<td style="padding: 5px 0; color: #4a5848; font-size: 10px;">SOLD</td>
+									</tr>
+									<tr style="border-bottom: 1px solid #d0ccc0; background: #ede8e0;">
+										<td style="padding: 5px 10px 5px 0; color: #4a4838; font-weight: bold; white-space: nowrap;">46</td>
+										<td style="padding: 5px 10px 5px 0; color: #1e2028;">Oriental Rug, Persian (19th C.)</td>
+										<td style="padding: 5px 10px 5px 0; color: #5a5848; font-size: 10px;">ACQUIRED 1956, ESTATE CLEARANCE</td>
+										<td style="padding: 5px 0; color: #4a5848; font-size: 10px;">SOLD</td>
+									</tr>
+									<tr style="border-bottom: 1px solid #d0ccc0;">
+										<td style="padding: 5px 10px 5px 0; color: #4a4838; white-space: nowrap;">48</td>
+										<td style="padding: 5px 10px 5px 0; color: #1e2028;">Ceramic Vases (set of three)</td>
+										<td style="padding: 5px 10px 5px 0; color: #5a5848; font-size: 10px;">ACQUIRED 1988, PRIVATE PURCHASE</td>
+										<td style="padding: 5px 0; color: #4a5848; font-size: 10px;">SOLD</td>
+									</tr>
+									<tr>
+										<td style="padding: 5px 10px 5px 0; color: #4a4838; white-space: nowrap;">49</td>
+										<td style="padding: 5px 10px 5px 0; color: #1e2028;">Travel Trunk, leather, monogrammed</td>
+										<td style="padding: 5px 10px 5px 0; color: #5a5848; font-size: 10px;">ACQUIRED 1991, CHARITABLE DONATION</td>
+										<td style="padding: 5px 0; color: #7a5848; font-size: 10px;">WITHDRAWN</td>
+									</tr>
+								</tbody>
+							</table>
+							<p style="font-size: 10px; color: #9a9888; margin-top: 10px;">
+								Note: Some catalogue entries are not displayed in the public index.
+								Contact the estate solicitor for full records.
+							</p>
+						</div>
+
+						<!-- Query output / raw result console (hidden until search) -->
+						<div id="q8-console" style="display: none; margin-top: 10px;">
+							<p style="font-size: 10px; font-weight: bold; color: #3a3828; margin-bottom: 4px; font-family: 'Courier New', monospace;">
+								QUERY OUTPUT:
+							</p>
+							<pre id="q8-console-text" style="font-family: 'Courier New', monospace; font-size: 11px; background: #1e2028; color: #c8d0c0; padding: 10px 12px; overflow-x: auto; white-space: pre-wrap; margin: 0; line-height: 1.5;"></pre>
+						</div>
+
+					</div>
+
+					<!-- Portal footer -->
+					<div style="background: #e0dcd0; border-top: 1px solid #c8c4b8; padding: 8px 20px; margin-top: 10px;">
+						<p style="font-size: 10px; color: #7a7868; font-family: Arial, sans-serif;">
+							Sovereign Auction House Archive System &mdash; v3.1.4 &mdash; &copy; 2003 &mdash;
+							All estate records retained for 30 years per regulatory requirement.
+						</p>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- Blackwood investigation controls -->
+			<div class="mt-4 overflow-hidden rounded border border-neutral-800 bg-neutral-900">
+
+				<!-- Revealed hints -->
+				<div
+					data-hints
+					class={`border-b border-neutral-800 px-7 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}
+				>
+					<ul class="space-y-2" data-hint-list>
+						{revealedHints.map((h) => (
+							<li class="flex gap-4" data-hint-number={h.hintNumber}>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<!-- Solved state -->
+				{isSolved && (
+					<div class="px-7 py-5">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							Lot 47 origin confirmed. Catalogue record filed. This entry is now read-only.
+						</p>
+					</div>
+				)}
+
+				<!-- Hint request + submit form -->
+				{isCurrent && (
+					<div class="px-7 py-6 space-y-5">
+						{nextHint <= MAX_HINTS && (
+							<div>
+								<button
+									type="button"
+									data-hint-button
+									data-next-hint={nextHint}
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+								>
+									Request assistance note {nextHint}
+									<span class="ml-1 text-neutral-600">— halves score</span>
+								</button>
+							</div>
+						)}
+						<div>
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+								Submit Lot 47 Origin
+							</p>
+							<form
+								data-submit-form
+								data-msg-verifying="Checking the catalogue record…"
+								data-msg-correct="Origin confirmed. Lot 47 record filed."
+								data-msg-incorrect="Origin not confirmed. Check the query result for the exact phrase."
+								data-msg-error="System error. Please try again."
+								data-btn-loading="Checking…"
+							>
+								<div class="flex gap-2">
+									<input
+										type="text"
+										name="answer"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder="Lot 47 origin as returned by the catalogue query"
+										aria-label="Lot 47 origin phrase"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+									/>
+									<button
+										type="submit"
+										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100"
+									>
+										Submit
+									</button>
+								</div>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+							</form>
+						</div>
+					</div>
+				)}
+
+			</div>
+
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+				<span>SOVEREIGN AUCTION HOUSE — VALE ESTATE CATALOGUE</span>
+				<span>FILE 71-C</span>
+			</div>
+
+		</main>
+
+<script>
+	import '../../scripts/widgets/catalogue-search';
+</script>

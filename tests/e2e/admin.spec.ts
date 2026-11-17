@@ -1,23 +1,21 @@
-import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
+import { sqlVerified } from './helpers/db';
 
 const SLUG = 'case-files-dev-2026';
 
-function sql(command: string) {
-	execSync(
-		`pnpm exec wrangler d1 execute case-files-db --local --command ${JSON.stringify(command)}`,
-		{ cwd: process.cwd(), stdio: 'ignore' },
-	);
-}
 function adminPassword(): string {
 	const raw = readFileSync(join(process.cwd(), '.dev.vars'), 'utf8');
 	return raw.match(/^ADMIN_SECRET="?([^"\n]+)"?/m)![1];
 }
 
 test.afterAll(() => {
-	sql(`UPDATE events SET state='READY', started_at=NULL WHERE slug='${SLUG}';`);
+	sqlVerified(
+		`UPDATE events SET state='READY', started_at=NULL WHERE slug='${SLUG}';`,
+		`SELECT state FROM events WHERE slug='${SLUG}'`,
+		'READY',
+	);
 });
 
 test('admin API requires the admin cookie; participant session does not grant it', async ({ request }) => {
@@ -40,7 +38,11 @@ test('admin API requires the admin cookie; participant session does not grant it
 });
 
 test('participant login does not grant admin access', async ({ page }) => {
-	sql(`UPDATE events SET state='READY', started_at=NULL WHERE slug='${SLUG}';`);
+	sqlVerified(
+		`UPDATE events SET state='READY', started_at=NULL WHERE slug='${SLUG}';`,
+		`SELECT state FROM events WHERE slug='${SLUG}'`,
+		'READY',
+	);
 	await page.goto(`/${SLUG}/login`);
 	await page.fill('input[name="rollNumber"]', '25115040');
 	await page.fill('input[name="password"]', '25115040');
@@ -52,7 +54,11 @@ test('participant login does not grant admin access', async ({ page }) => {
 });
 
 test('admin timer extension respects the 48h cap and freeze works', async ({ request }) => {
-	sql(`UPDATE events SET state='LIVE', started_at=unixepoch(), duration_seconds=3600 WHERE slug='${SLUG}';`);
+	sqlVerified(
+		`UPDATE events SET state='LIVE', started_at=unixepoch(), duration_seconds=3600 WHERE slug='${SLUG}';`,
+		`SELECT state FROM events WHERE slug='${SLUG}'`,
+		'LIVE',
+	);
 	await request.post('/api/admin/login', { data: { password: adminPassword() } });
 
 	const ok = await request.post('/api/admin/extend', { data: { eventSlug: SLUG, seconds: 3600 } });
@@ -67,7 +73,11 @@ test('admin timer extension respects the 48h cap and freeze works', async ({ req
 });
 
 test('announcements reach an open player page over the live WebSocket', async ({ page, request }) => {
-	sql(`UPDATE events SET state='LIVE', started_at=unixepoch(), duration_seconds=3600 WHERE slug='${SLUG}';`);
+	sqlVerified(
+		`UPDATE events SET state='LIVE', started_at=unixepoch(), duration_seconds=3600 WHERE slug='${SLUG}';`,
+		`SELECT state FROM events WHERE slug='${SLUG}'`,
+		'LIVE',
+	);
 	const socket = page.waitForEvent('websocket', (ws) => ws.url().includes('/api/events/live'));
 	await page.goto(`/${SLUG}/login`);
 	await page.fill('input[name="rollNumber"]', '25115041');

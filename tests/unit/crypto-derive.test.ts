@@ -7,6 +7,7 @@ import {
 	deriveParticipantSeed,
 } from '../../src/lib/crypto/derive';
 import {
+	SECRET_VERSION_BINDINGS,
 	resolveEventSecret,
 	SecretResolutionError,
 } from '../../src/lib/crypto/secrets';
@@ -131,5 +132,58 @@ describe('derivation invariants', () => {
 		await expect(deriveParticipantSeed(ek, -1)).rejects.toThrow();
 		const ps = await deriveParticipantSeed(ek, ROLL);
 		await expect(deriveChallengeSeed(ps, 0)).rejects.toThrow();
+	});
+});
+
+describe('adding a secret version does not touch a running event (m1.5.2)', () => {
+	// The documented change is "new map entry + new binding". Simulate it at
+	// runtime so the test proves the property itself, not the current map.
+	const bindings = SECRET_VERSION_BINDINGS as Record<string, string>;
+	// The v1 secret is the file's own fixed test vector, so the recorded vectors apply.
+	const V1_SECRET = SECRET;
+	const V2_SECRET = utf8('version-two-secret-DO-NOT-USE-2222');
+	const env = { EVENT_SECRET: 'test-vector-secret-DO-NOT-USE-0000', EVENT_SECRET_V2: 'version-two-secret-DO-NOT-USE-2222' };
+
+	function withV2<T>(fn: () => Promise<T> | T): Promise<T> {
+		if (!bindings.v2) bindings.v2 = 'EVENT_SECRET_V2';
+		return Promise.resolve(fn()).finally(() => {
+			delete bindings.v2;
+		});
+	}
+
+	it('v1 keeps resolving to EVENT_SECRET and derives the same evidence', async () => {
+		await withV2(async () => {
+			// An in-flight player: same secret, same event, same roll, same slot.
+			expect(toHex(resolveEventSecret(env, 'v1'))).toBe(toHex(V1_SECRET));
+			const ek = await deriveEventKey(resolveEventSecret(env, 'v1'), EVENT);
+			const ps = await deriveParticipantSeed(ek, ROLL);
+			const cs = await deriveChallengeSeed(ps, SLOT);
+			// Unchanged from the vectors recorded before v2 existed.
+			expect(toHex(cs)).toBe(VEC.challengeSeed);
+		});
+	});
+
+	it('v2 resolves to its own binding and derives different material', async () => {
+		await withV2(async () => {
+			expect(toHex(resolveEventSecret(env, 'v2'))).toBe(toHex(V2_SECRET));
+			const ek1 = await deriveEventKey(V1_SECRET, EVENT);
+			const ek2 = await deriveEventKey(V2_SECRET, EVENT);
+			expect(toHex(ek1)).not.toBe(toHex(ek2));
+			const cs1 = await deriveChallengeSeed(await deriveParticipantSeed(ek1, ROLL), SLOT);
+			const cs2 = await deriveChallengeSeed(await deriveParticipantSeed(ek2, ROLL), SLOT);
+			expect(toHex(cs1)).not.toBe(toHex(cs2));
+		});
+	});
+
+	it('a version that is not in the map still throws — no fallback to v1', async () => {
+		await withV2(() => {
+			expect(bindings.v1).toBe('EVENT_SECRET');
+			expect(() => resolveEventSecret(env, 'v3')).toThrow(SecretResolutionError);
+			// The map is restored afterwards: v2 is an unknown version again.
+			return Promise.resolve();
+		}).then(() => {
+			expect(() => resolveEventSecret(env, 'v2')).toThrow(SecretResolutionError);
+			expect(toHex(resolveEventSecret(env, 'v1'))).toBe(toHex(V1_SECRET));
+		});
 	});
 });

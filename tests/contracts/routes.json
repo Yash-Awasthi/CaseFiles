@@ -1,0 +1,471 @@
+{
+  "note": "Frozen HTTP surface. `method`/`path`/`auth`/`source` are derived from src/pages; `statuses` are declared here and asserted present in the route source. tests/unit/route-contract.test.ts fails on any addition or removal that is not recorded.",
+  "generatedAt": "2026-11-24T17:04:08.248Z",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/[event]/archive/[...path]",
+      "auth": "session",
+      "source": "src/pages/[event]/archive/[...path].astro",
+      "statuses": [
+        200,
+        302,
+        404
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/[event]/archive/robots.txt",
+      "auth": "session",
+      "source": "src/pages/[event]/archive/robots.txt.ts",
+      "statuses": [
+        200,
+        401,
+        403,
+        404
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/[event]/auction/search",
+      "auth": "session",
+      "source": "src/pages/[event]/auction/search.ts",
+      "statuses": [
+        200,
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/[event]/challenge/[slot]",
+      "auth": "session",
+      "source": "src/pages/[event]/challenge/[slot].astro",
+      "statuses": [
+        200,
+        302,
+        404,
+        500
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/[event]/directory/[id]",
+      "auth": "session",
+      "source": "src/pages/[event]/directory/[id].astro",
+      "statuses": [
+        200,
+        302,
+        404
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/[event]/evidence/[slot]/[name]",
+      "auth": "session",
+      "source": "src/pages/[event]/evidence/[slot]/[name].ts",
+      "statuses": [
+        200,
+        401,
+        404
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/[event]/home",
+      "auth": "session",
+      "source": "src/pages/[event]/home.astro",
+      "statuses": [
+        200,
+        302
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/[event]/ledger",
+      "auth": "session",
+      "source": "src/pages/[event]/ledger.ts",
+      "statuses": [
+        200,
+        400,
+        401
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/[event]/login",
+      "auth": "session",
+      "source": "src/pages/[event]/login.astro",
+      "statuses": [
+        200,
+        302
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/[event]/portal/reyes",
+      "auth": "session",
+      "source": "src/pages/[event]/portal/reyes.ts",
+      "statuses": [
+        200,
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/[event]/provenance/q11",
+      "auth": "session",
+      "source": "src/pages/[event]/provenance/q11.ts",
+      "statuses": [
+        200,
+        401,
+        403
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/[event]/terminal",
+      "auth": "session",
+      "source": "src/pages/[event]/terminal.ts",
+      "statuses": [
+        200,
+        401
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/admin",
+      "auth": "session",
+      "source": "src/pages/admin/index.astro",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/advance",
+      "auth": "public",
+      "source": "src/pages/api/admin/advance.ts",
+      "statuses": [
+        200,
+        400,
+        409
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/announce",
+      "auth": "public",
+      "source": "src/pages/api/admin/announce.ts",
+      "statuses": [
+        200,
+        400
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/bypass",
+      "auth": "public",
+      "source": "src/pages/api/admin/bypass.ts",
+      "statuses": [
+        200,
+        400
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/extend",
+      "auth": "public",
+      "source": "src/pages/api/admin/extend.ts",
+      "statuses": [
+        200,
+        400,
+        409
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/freeze",
+      "auth": "public",
+      "source": "src/pages/api/admin/freeze.ts",
+      "statuses": [
+        200,
+        400,
+        409
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/leaderboard",
+      "auth": "public",
+      "source": "src/pages/api/admin/leaderboard.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/login",
+      "auth": "public",
+      "source": "src/pages/api/admin/login.ts",
+      "statuses": [
+        200,
+        400,
+        401,
+        403,
+        429
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/logout",
+      "auth": "public",
+      "source": "src/pages/api/admin/logout.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/overview",
+      "auth": "public",
+      "source": "src/pages/api/admin/overview.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/reset-session",
+      "auth": "public",
+      "source": "src/pages/api/admin/reset-session.ts",
+      "statuses": [
+        200,
+        400
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/announcements",
+      "auth": "session",
+      "source": "src/pages/api/announcements.ts",
+      "statuses": [
+        200,
+        401
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth": "public",
+      "source": "src/pages/api/auth/login.ts",
+      "statuses": [
+        200,
+        303,
+        400,
+        401,
+        403,
+        404,
+        429
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "auth": "public",
+      "source": "src/pages/api/auth/logout.ts",
+      "statuses": [
+        200,
+        303
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/challenges/[slot]",
+      "auth": "session",
+      "source": "src/pages/api/challenges/[slot].ts",
+      "statuses": [
+        200,
+        401,
+        403,
+        404,
+        500
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/event/state",
+      "auth": "session",
+      "source": "src/pages/api/event/state.ts",
+      "statuses": [
+        200,
+        401
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/events/stream",
+      "auth": "session",
+      "source": "src/pages/api/events/stream.ts",
+      "statuses": [
+        200,
+        401
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/events/updates",
+      "auth": "session",
+      "source": "src/pages/api/events/updates.ts",
+      "statuses": [
+        200,
+        401
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "auth": "public",
+      "source": "src/pages/api/health.ts",
+      "statuses": [
+        200,
+        503
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/hint",
+      "auth": "session",
+      "source": "src/pages/api/hint.ts",
+      "statuses": [
+        200,
+        400,
+        401,
+        403,
+        404,
+        429
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/leaderboard",
+      "auth": "public",
+      "source": "src/pages/api/leaderboard.ts",
+      "statuses": [
+        200,
+        400,
+        403,
+        404
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/search/records",
+      "auth": "session",
+      "source": "src/pages/api/search/records.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "auth": "session",
+      "source": "src/pages/api/session.ts",
+      "statuses": [
+        200,
+        401
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/submit",
+      "auth": "session",
+      "source": "src/pages/api/submit.ts",
+      "statuses": [
+        200,
+        400,
+        401,
+        403,
+        404,
+        429
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/case/archive/vale-estate",
+      "auth": "session",
+      "source": "src/pages/case/archive/vale-estate.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/case/memo/daniel-reyes.bak",
+      "auth": "session",
+      "source": "src/pages/case/memo/daniel-reyes.bak.ts",
+      "statuses": [
+        200,
+        404
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/case/memo/daniel-reyes",
+      "auth": "session",
+      "source": "src/pages/case/memo/daniel-reyes.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/case/pdf/ownership-transfer",
+      "auth": "session",
+      "source": "src/pages/case/pdf/ownership-transfer.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/case/photo/vale-estate",
+      "auth": "session",
+      "source": "src/pages/case/photo/vale-estate.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "auth": "public",
+      "source": "src/pages/index.astro",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/replay/challenges.json",
+      "auth": "public",
+      "source": "src/pages/replay/challenges.json.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/replay",
+      "auth": "public",
+      "source": "src/pages/replay/index.astro",
+      "statuses": [
+        200
+      ]
+    }
+  ]
+}

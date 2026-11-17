@@ -6,10 +6,13 @@ import { RATE } from '../../challenges/shared/audio';
 import { FONT } from '../../challenges/shared/font';
 
 /** Read the painted text back: one 80 ms column at a time, seven row tones per column. */
-function readSpectrum(bytes: Uint8Array, chars: number): string {
+const TEXT_ROWS = Array.from({ length: 7 }, (_, y) => 3800 - (y * 800) / 6);
+/** What a listener would hear: seven rows between 300 Hz and 2.4 kHz. */
+const AUDIBLE_ROWS = Array.from({ length: 7 }, (_, y) => 2400 - (y * 2100) / 6);
+
+function readSpectrum(bytes: Uint8Array, chars: number, rows = TEXT_ROWS): string {
   const v = new DataView(bytes.buffer, bytes.byteOffset);
   const sample = (i: number) => v.getInt16(44 + i * 2, true) / 32767;
-  const rows = Array.from({ length: 7 }, (_, y) => 3800 - (y * 800) / 6);
   const cols: number[][] = [];
   for (let c = 0; c < chars * 6; c++) {
     const s = Math.floor((TEXT_START + c * 0.08) * RATE) + 60, n = 400;
@@ -45,6 +48,24 @@ defineChallengeTests({
           expect(readSpectrum(file.body as Uint8Array, text.length)).toBe(text);
           expect(JSON.stringify(instance.publicData)).not.toContain(priv.answer);
         }
+      });
+
+      it('paints the name only in the 3–3.8 kHz band, so nothing reads below it', async () => {
+        const { instance } = await generateChallengeForParticipant(ctx(25_115_021), 23);
+        const priv = instance.privateData as Q23Private;
+        const body = (await q23.artifact!(instance as any, FILE))!.body as Uint8Array;
+        const text = `DANIEL  BOX ${priv.answer}`;
+        expect(readSpectrum(body, text.length)).toBe(text);
+        // Same columns, listened-to frequencies: nothing spells anything there.
+        // The file carries random noise (challenges/shared/audio.ts: noise() is
+        // per-render), so an occasional column can line up with a glyph — what must
+        // never happen is the band carrying letters or digits.
+        const audible = readSpectrum(body, text.length, AUDIBLE_ROWS);
+        expect(audible).not.toBe(text);
+        expect(audible).toHaveLength(text.length);
+        expect(audible).not.toMatch(/[A-Za-z0-9]/);
+        // And the answer is not sitting in the file as bytes either.
+        expect(new TextDecoder('latin1').decode(body)).not.toContain(priv.answer);
       });
 
       it('accepts the bare number or the box label', async () => {

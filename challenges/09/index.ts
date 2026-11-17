@@ -22,7 +22,6 @@
  *   is a separate entity; this challenge's archive is a point-in-time download.
  */
 import { exactMatch } from '../../src/lib/challenges/validators';
-import { ALPHABETS } from '../../src/lib/crypto/constants';
 import type { ChallengeModule, GeneratedChallenge } from '../../src/lib/challenges/types';
 
 // ── Public interface (browser-visible) ───────────────────────────────────────

@@ -79,6 +79,31 @@ describe('lifecycle transitions', () => {
 		await archiveEvent(db, ev.id);
 		await expect(beginEventReview(db, ev.id)).rejects.toThrow(); // from ARCHIVED
 	});
+
+	it('is idempotent under double invocation: one transition, one audit row', async () => {
+		// The event-day case is a double-clicked admin button or two admins racing a
+		// retried request. Each transition is a conditional `WHERE state = <from>`
+		// update, so the loser must reject rather than advance a second time — and
+		// the audit trail must show the transition once, not twice.
+		const ev = await insertEvent(db, { state: 'READY', durationSeconds: 3600 });
+		// `startEvent` returns the derived timing rather than the row, so the tuple is
+		// typed on the one field every transition result shares.
+		const steps: [() => Promise<{ state: EventState }>, EventState, string][] = [
+			[() => startEvent(db, ev.id), 'LIVE', EVENT_ACTIONS.started],
+			[() => freezeEvent(db, ev.id), 'FROZEN', EVENT_ACTIONS.manualFreeze],
+			[() => beginEventReview(db, ev.id), 'REVIEW', EVENT_ACTIONS.reviewStarted],
+			[() => publishEventResults(db, ev.id), 'RESULTS_PUBLISHED', EVENT_ACTIONS.resultsPublished],
+		];
+
+		for (const [advance, expected, action] of steps) {
+			expect((await advance()).state).toBe(expected);
+			await expect(advance()).rejects.toThrow();
+			// The row never moved again, so the state is the one the first call set.
+			const row = await db.select().from(events).where(eq(events.id, ev.id)).get();
+			expect(row?.state).toBe(expected);
+			expect(await auditCount(db, action), `${action} audited once`).toBe(1);
+		}
+	});
 });
 
 describe('start behavior', () => {

@@ -1,0 +1,265 @@
+---
+/**
+ * Q02 — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
+ * layout and the route are separable and the route stays small. The markup is
+ * moved verbatim; every value it reads arrives as a prop.
+ */
+import type { ChallengePageContext } from '../../lib/challenge-page/context';
+import type { PublicChallengeData } from '../../lib/challenges';
+import type { getRevealedHints } from '../../lib/hints';
+import { MAX_HINTS } from '../../lib/hints';
+
+type RevealedHint = Awaited<ReturnType<typeof getRevealedHints>>[number];
+
+interface Props {
+	evidence: ChallengePageContext['evidence'];
+	isQ2: NonNullable<ChallengePageContext['isQ2']>;
+	q2: NonNullable<ChallengePageContext['q2']>;
+	q2ArchiveNote: ChallengePageContext['q2ArchiveNote'];
+	view: PublicChallengeData;
+	slug: string;
+	isSolved: boolean;
+	isCurrent: boolean;
+	now: Date;
+	nextHint: number;
+	revealedHints: RevealedHint[];
+}
+
+const {
+	q2,
+	view,
+	slug,
+	isSolved,
+	isCurrent,
+	now,
+	nextHint,
+	revealedHints,
+	evidence,
+	q2ArchiveNote,
+} = Astro.props;
+---
+
+		<main
+			class="mx-auto w-full max-w-2xl px-4 py-10"
+			data-challenge
+			data-slug={slug}
+			data-slot={view.slot}
+		>
+			<div class="overflow-hidden rounded border border-neutral-800 bg-neutral-900">
+
+				<!-- Bureau letterhead -->
+				<div class="border-b border-neutral-800 px-7 py-5">
+					<p class="font-mono text-xs font-medium tracking-[0.3em] text-neutral-300 uppercase">
+						Blackwood Investigative Bureau
+					</p>
+					<p class="mt-1 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+						Case Management Division &nbsp;·&nbsp; Official Archive
+					</p>
+				</div>
+
+				<!-- Case header -->
+				<div class="border-b border-neutral-800 px-7 py-6">
+					<p class="mb-4 font-mono text-[10px] tracking-[0.3em] text-neutral-600 uppercase">
+						Official Case Record
+					</p>
+					<dl class="grid grid-cols-[7rem_1fr] gap-x-5 gap-y-2">
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">File number</dt>
+						<dd class="font-mono text-xs text-neutral-300">{q2.caseId}</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Opened</dt>
+						<dd class="font-mono text-xs text-neutral-400">{q2.filedDate}</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Closed</dt>
+						<dd class="font-mono text-xs text-neutral-400">{q2.closedDate}</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Reassigned</dt>
+						<dd class="font-mono text-xs text-neutral-500">{q2.reassignedOn}</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Status</dt>
+						<dd class="font-mono text-xs text-neutral-500">{q2.caseStatus}</dd>
+					</dl>
+				</div>
+
+				<!-- Subject -->
+				<div class="border-b border-neutral-800 bg-neutral-950/40 px-7 py-5">
+					<p class="mb-3 font-mono text-[10px] tracking-[0.25em] text-neutral-600 uppercase">Subject</p>
+					<dl class="grid grid-cols-[7rem_1fr] gap-x-5 gap-y-1.5">
+						<dt class="font-mono text-[10px] text-neutral-500">Name</dt>
+						<dd class="font-mono text-xs text-neutral-200">{q2.subjectName}</dd>
+
+						<dt class="font-mono text-[10px] text-neutral-500">Born</dt>
+						<dd class="font-mono text-xs text-neutral-500">{q2.subjectYOB}</dd>
+
+						<dt class="font-mono text-[10px] text-neutral-500">Occupation</dt>
+						<dd class="font-mono text-xs text-neutral-500">{q2.subjectOccupation}</dd>
+
+						<dt class="font-mono text-[10px] text-neutral-500">Status</dt>
+						<dd class="font-mono text-xs text-neutral-600">{q2.subjectStatus}</dd>
+					</dl>
+				</div>
+
+				<!-- Incident summary -->
+				<div class="border-b border-neutral-800 px-7 py-6 space-y-4">
+					<p class="font-mono text-[10px] tracking-[0.25em] text-neutral-600 uppercase mb-1">Incident Summary</p>
+					<p class="text-sm leading-relaxed text-neutral-400">
+						Mira Castellan was engaged by the Vale estate executors in June 2015 to
+						catalogue and appraise a private collection assembled by the late Silas
+						Vale over several decades. Castellan had seven years of private practice
+						as a freelance investigator and estate appraiser and was recommended by
+						the contracted auction house for her experience with historical collections.
+					</p>
+					<p class="text-sm leading-relaxed text-neutral-400">
+						Her on-site appraisal proceeded without documented incident for
+						approximately four months. Last confirmed contact with the estate executor
+						was an email on 17 October 2015 in which she noted the initial inventory
+						was nearing completion. Two days later the estate caretaker, H. Gull,
+						reported that she had not returned and was not contactable by phone.
+					</p>
+					<p class="text-sm leading-relaxed text-neutral-400">
+						A Blackwood investigation was opened on 22 October 2015. No evidence of
+						criminal activity or third-party involvement was identified during the
+						active investigation period. One or two minor provenance inconsistencies
+						had been noted by Castellan in her official appraisal correspondence but
+						were not considered significant at the time. The case was closed in March
+						2016 without conclusion.
+					</p>
+				</div>
+
+				<!-- Timeline -->
+				<div class="border-b border-neutral-800 px-7 py-5">
+					<p class="mb-4 font-mono text-[10px] tracking-[0.25em] text-neutral-600 uppercase">Timeline</p>
+					<ol class="space-y-2.5" aria-label="Case timeline">
+						{[
+							{ date: q2.contractStart,  note: 'Contract executed. Estate access granted.' },
+							{ date: '06 JUN 2015',     note: 'On-site appraisal work begins.' },
+							{ date: q2.lastContact,    note: `Last confirmed contact — ${q2.lastContactNote}` },
+							{ date: q2.reportedDate,   note: `Absence reported by ${q2.reportedBy}.` },
+							{ date: q2.filedWith.split(' — ')[1] ?? q2.filedWith, note: 'Case filed with Blackwood Investigative Bureau.' },
+							{ date: q2.closedDate,     note: 'Case administratively closed. No active leads.' },
+						].map(({ date, note }) => (
+							<li class="grid grid-cols-[7.5rem_1fr] gap-x-4">
+								<span class="font-mono text-[10px] text-neutral-600 pt-0.5 shrink-0">{date}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{note}</span>
+							</li>
+						))}
+					</ol>
+				</div>
+
+				<!-- Evidence inventory (with suppressed item referenced in source comment) -->
+				<div class="border-b border-neutral-800 px-7 py-5">
+					<p class="mb-4 font-mono text-[10px] tracking-[0.25em] text-neutral-600 uppercase">Evidence Inventory</p>
+					<ul class="space-y-2" aria-label="Recovered evidence">
+						{[
+							'Appraisal contract and engagement letter (executed 04 Jun 2015)',
+							'Work camera — Nikon digital body with SD card (recovered, estate grounds, 22 Oct 2015)',
+							'Laptop computer (recovered, estate office — contents encrypted, inaccessible)',
+							'Appraisal notes — partial official set (associated with laptop)',
+							'Estate correspondence — 3 partial email threads (printed)',
+						].map((item) => (
+							<li class="flex gap-3">
+								<span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-neutral-700"></span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{item}</span>
+							</li>
+						))}
+					</ul>
+					<p class="mt-4 font-mono text-[10px] text-neutral-500">
+						This record may be incomplete. Contact the archive office for the full evidence inventory.
+					</p>
+				</div>
+			</div>
+
+			{/* The archive reconciliation comment appears here in the HTML source.
+			    Participants discover EVD-71C-017 by inspecting the page markup. */}
+			<Fragment set:html={q2ArchiveNote} />
+
+			<div class="overflow-hidden rounded border border-neutral-800 bg-neutral-900 mt-0">
+
+				<!-- Case disposition -->
+				<div class="border-b border-neutral-800 bg-neutral-950/40 px-7 py-5">
+					<p class="mb-3 font-mono text-[10px] tracking-[0.25em] text-neutral-600 uppercase">Case Disposition</p>
+					<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 mb-2">NO SUSPICIOUS CIRCUMSTANCES</p>
+					<p class="text-xs text-neutral-600 leading-relaxed">{q2.closingNote}</p>
+				</div>
+
+				<!-- Revealed hints -->
+				<div
+					data-hints
+					class={`border-b border-neutral-800 px-7 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}
+				>
+					<ul class="space-y-2" data-hint-list>
+						{revealedHints.map((h) => (
+							<li class="flex gap-4" data-hint-number={h.hintNumber}>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<!-- Solved state -->
+				{isSolved && (
+					<div class="px-7 py-5">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							Evidence reference accepted. Archive access granted. This record is now read-only.
+						</p>
+					</div>
+				)}
+
+				<!-- Hint request + submit form -->
+				{isCurrent && (
+					<div class="px-7 py-6 space-y-5">
+						{nextHint <= MAX_HINTS && (
+							<div>
+								<button
+									type="button"
+									data-hint-button
+									data-next-hint={nextHint}
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+								>
+									Request assistance note {nextHint}
+									<span class="ml-1 text-neutral-600">— halves score</span>
+								</button>
+							</div>
+						)}
+						<div>
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+								Submit Evidence Reference
+							</p>
+							<form
+								data-submit-form
+								data-msg-verifying="Searching the archive…"
+								data-msg-correct="Reference confirmed. Archive access granted."
+								data-msg-incorrect="Reference not found. Check the source of this page for the complete evidence record."
+								data-msg-error="System error. Please try again."
+								data-btn-loading="Searching…"
+							>
+								<div class="flex gap-2">
+									<input
+										type="text"
+										name="answer"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder="Evidence reference number"
+										aria-label="Evidence reference number"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+									/>
+									<button
+										type="submit"
+										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100"
+									>
+										Submit
+									</button>
+								</div>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+							</form>
+						</div>
+					</div>
+				)}
+
+			</div>
+
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+				<span>BLACKWOOD INVESTIGATIVE BUREAU — OFFICIAL ARCHIVE</span>
+				<span>FILE 71-C</span>
+			</div>
+		</main>

@@ -7,7 +7,7 @@ import {
 	type EngineContext,
 } from '../../src/lib/challenges/engine';
 import { getChallengeBySlot } from '../../src/lib/challenges/registry';
-import { ATTRIBUTION_SLOTS } from '../../src/lib/challenges/placeholders';
+import { ATTRIBUTION_SLOTS } from '../helpers/attribution';
 
 const ENV = { EVENT_SECRET: 'phase5-test-secret-DO-NOT-USE-00000000' };
 const EVENT = { slug: 'case-files-dev-2026', secretVersion: 'v1' };

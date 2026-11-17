@@ -1,0 +1,235 @@
+---
+/**
+ * Q05 — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
+ * layout and the route are separable and the route stays small. The markup is
+ * moved verbatim; every value it reads arrives as a prop.
+ */
+import type { ChallengePageContext } from '../../lib/challenge-page/context';
+import type { PublicChallengeData } from '../../lib/challenges';
+import type { getRevealedHints } from '../../lib/hints';
+import { MAX_HINTS } from '../../lib/hints';
+
+type RevealedHint = Awaited<ReturnType<typeof getRevealedHints>>[number];
+
+interface Props {
+	isQ5: NonNullable<ChallengePageContext['isQ5']>;
+	q5: NonNullable<ChallengePageContext['q5']>;
+	roll: ChallengePageContext['roll'];
+	view: PublicChallengeData;
+	slug: string;
+	isSolved: boolean;
+	isCurrent: boolean;
+	now: Date;
+	nextHint: number;
+	revealedHints: RevealedHint[];
+}
+
+const {
+	view,
+	slug,
+	isSolved,
+	isCurrent,
+	now,
+	nextHint,
+	revealedHints,
+	roll,
+} = Astro.props;
+---
+
+		<main
+			class="mx-auto w-full max-w-2xl px-4 py-10"
+			data-challenge
+			data-slug={slug}
+			data-slot={view.slot}
+		>
+			<!-- Investigation context strip -->
+			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-500">
+				<span class="tracking-[0.1em] uppercase">Case 71-C · Q05 Lead</span>
+				<span class="text-neutral-600">INV-{roll}</span>
+			</div>
+
+			<!-- Fake browser frame containing the local-history site -->
+			<div class="overflow-hidden rounded border border-neutral-700/60">
+
+				<!-- Browser chrome (address bar) -->
+				<div class="flex items-center gap-2 border-b border-neutral-700/60 bg-neutral-800 px-3 py-2">
+					<div class="flex gap-1">
+						<span class="h-2.5 w-2.5 rounded-full bg-neutral-600"></span>
+						<span class="h-2.5 w-2.5 rounded-full bg-neutral-600"></span>
+						<span class="h-2.5 w-2.5 rounded-full bg-neutral-600"></span>
+					</div>
+					<code class="flex-1 rounded bg-neutral-700 px-2 py-0.5 font-mono text-[10px] text-neutral-400">
+						/{slug}/archive/
+					</code>
+				</div>
+
+				<!-- Pembridge Local Heritage — site content -->
+				<div style="background: #f4f0e8; color: #2c2820; font-family: Georgia, 'Times New Roman', serif;">
+
+					<!-- Site header -->
+					<div style="background: #e8e2d4; border-bottom: 2px solid #c8c0b0; padding: 12px 24px;">
+						<p style="font-size: 17px; font-weight: bold; letter-spacing: 0.04em; color: #3a3020;">
+							Pembridge Local Heritage
+						</p>
+						<p style="font-size: 11px; color: #7a6e5a; margin-top: 2px; letter-spacing: 0.04em; font-family: Arial, Helvetica, sans-serif;">
+							A record of Pembridge's history — compiled and maintained by E. Holt (retired)
+						</p>
+					</div>
+
+					<!-- Site navigation -->
+					<div style="background: #ddd8c8; border-bottom: 1px solid #c8c0b0; padding: 6px 24px;">
+						<div style="display: flex; gap: 18px; flex-wrap: wrap;">
+							<span style="font-size: 12px; font-family: Arial, Helvetica, sans-serif; color: #5a4a2a; font-weight: bold;">Home</span>
+							<span style="font-size: 12px; font-family: Arial, Helvetica, sans-serif; color: #5a4a2a;">About Pembridge</span>
+							<span style="font-size: 12px; font-family: Arial, Helvetica, sans-serif; color: #5a4a2a;">Notable Residents</span>
+							<span style="font-size: 12px; font-family: Arial, Helvetica, sans-serif; color: #5a4a2a;">Trades &amp; Craftsmen</span>
+							<span style="font-size: 12px; font-family: Arial, Helvetica, sans-serif; color: #5a4a2a;">Sources</span>
+							<span style="font-size: 12px; font-family: Arial, Helvetica, sans-serif; color: #9a8a7a; text-decoration: line-through;" title="Link inactive">Photograph Archive</span>
+						</div>
+					</div>
+
+					<!-- Homepage body -->
+					<div style="padding: 24px; max-width: 100%; font-size: 15px; line-height: 1.7;">
+
+						<p style="font-size: 13px; color: #7a6e5a; font-family: Arial, Helvetica, sans-serif; margin-bottom: 18px;">
+							Last updated: March 2009 &nbsp;&bull;&nbsp; Not commercially maintained
+						</p>
+
+						<p style="margin-bottom: 16px;">
+							This site records the history of Pembridge and its surrounding area. It was
+							assembled from rate books, trade directories, parish records, and private
+							correspondence held at the county archive and donated collections. It is a
+							personal project and is offered without warranty.
+						</p>
+						<p style="margin-bottom: 24px;">
+							Pembridge developed as a small industrial town through the latter half of
+							the nineteenth century, with the Ashwick Industrial Quarter operating as
+							its primary trade district from the 1860s. A number of craftsmen and
+							artisans of regional note worked there during that period.
+						</p>
+
+						<hr style="border: none; border-top: 1px solid #c8c0b0; margin: 20px 0;" />
+
+						<p style="font-size: 14px; font-weight: bold; margin-bottom: 10px; color: #1e1a14;">
+							Trades &amp; Craftsmen — Note on Records
+						</p>
+						<p style="margin-bottom: 16px; font-size: 14px; color: #4a4030;">
+							Several craftsmen operated workshops in the Ashwick Industrial Quarter
+							between 1860 and 1900. Records for this period vary considerably in
+							completeness. A digitisation project undertaken in 2004 (Bremwick-Pembridge
+							Heritage Archive — BPHA) indexed a number of surviving workshop records,
+							though not all materials were cleared for public access at the time.
+						</p>
+						<p style="font-size: 14px; color: #4a4030; font-style: italic;">
+							One record — relating to a workshop in operation from 1871 to 1889 —
+							was indexed by the BPHA project but has not been incorporated into the
+							main site navigation. Contact information for the county archive is
+							listed on the Sources page.
+						</p>
+
+						<hr style="border: none; border-top: 1px solid #c8c0b0; margin: 20px 0;" />
+
+						<p style="font-size: 12px; color: #8a7e6a; font-family: Arial, Helvetica, sans-serif;">
+							<strong>Note on the Photograph Archive:</strong> The photograph section is
+							currently offline due to hosting issues. I hope to restore it in due course.
+							— E.H.
+						</p>
+
+					</div>
+
+					<!-- Site footer -->
+					<div style="background: #ddd8c8; border-top: 1px solid #c8c0b0; padding: 12px 24px;">
+						<p style="font-size: 11px; color: #7a6e5a; font-family: Arial, Helvetica, sans-serif;">
+							Pembridge Local Heritage &mdash; E. Holt (retired school librarian)
+							&mdash; Last updated March 2009 &mdash; Errors and omissions regretted
+						</p>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- Investigation controls (Blackwood shell) -->
+			<div class="mt-4 overflow-hidden rounded border border-neutral-800 bg-neutral-900">
+
+				<!-- Revealed hints -->
+				<div
+					data-hints
+					class={`border-b border-neutral-800 px-7 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}
+				>
+					<ul class="space-y-2" data-hint-list>
+						{revealedHints.map((h) => (
+							<li class="flex gap-4" data-hint-number={h.hintNumber}>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<!-- Solved state -->
+				{isSolved && (
+					<div class="px-7 py-5">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							Workshop identified. Record filed. This entry is now read-only.
+						</p>
+					</div>
+				)}
+
+				<!-- Hint request + submit form -->
+				{isCurrent && (
+					<div class="px-7 py-6 space-y-5">
+						{nextHint <= MAX_HINTS && (
+							<div>
+								<button
+									type="button"
+									data-hint-button
+									data-next-hint={nextHint}
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+								>
+									Request assistance note {nextHint}
+									<span class="ml-1 text-neutral-600">— halves score</span>
+								</button>
+							</div>
+						)}
+						<div>
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+								Identify the Workshop
+							</p>
+							<form
+								data-submit-form
+								data-msg-verifying="Searching the record…"
+								data-msg-correct="Workshop identified. Record filed."
+								data-msg-incorrect="Name not confirmed. Review the workshop article carefully."
+								data-msg-error="System error. Please try again."
+								data-btn-loading="Checking…"
+							>
+								<div class="flex gap-2">
+									<input
+										type="text"
+										name="answer"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder="Name of the workshop"
+										aria-label="Workshop name"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+									/>
+									<button
+										type="submit"
+										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100"
+									>
+										Submit
+									</button>
+								</div>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+							</form>
+						</div>
+					</div>
+				)}
+
+			</div>
+
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+				<span>BLACKWOOD INVESTIGATIVE BUREAU — EXTERNAL ARCHIVE</span>
+				<span>FILE 71-C</span>
+			</div>
+		</main>

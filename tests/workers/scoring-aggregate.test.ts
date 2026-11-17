@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { freshDb, type Db } from './db';
 import { challenges, events, participants, solves } from '../../src/lib/db/schema';
-import { DEV_EVENT, seedEvent } from '../../src/lib/db/seed';
+import { DEV_EVENT, seedEvent } from '../helpers/seed';
 import { syncChallengeRows } from '../../src/lib/challenges/sync';
 import {
 	getChallengeSolveCounts,

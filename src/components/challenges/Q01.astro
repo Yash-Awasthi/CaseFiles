@@ -1,0 +1,213 @@
+---
+/**
+ * Q01 — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
+ * layout and the route are separable and the route stays small. The markup is
+ * moved verbatim; every value it reads arrives as a prop.
+ */
+import type { ChallengePageContext } from '../../lib/challenge-page/context';
+import type { PublicChallengeData } from '../../lib/challenges';
+import type { getRevealedHints } from '../../lib/hints';
+import { MAX_HINTS } from '../../lib/hints';
+
+type RevealedHint = Awaited<ReturnType<typeof getRevealedHints>>[number];
+
+interface Props {
+	evidence: ChallengePageContext['evidence'];
+	isQ1: NonNullable<ChallengePageContext['isQ1']>;
+	q1: NonNullable<ChallengePageContext['q1']>;
+	view: PublicChallengeData;
+	slug: string;
+	isSolved: boolean;
+	isCurrent: boolean;
+	now: Date;
+	nextHint: number;
+	revealedHints: RevealedHint[];
+}
+
+const {
+	q1,
+	view,
+	slug,
+	isSolved,
+	isCurrent,
+	now,
+	nextHint,
+	revealedHints,
+	evidence,
+} = Astro.props;
+---
+
+		<main
+			class="mx-auto w-full max-w-2xl px-4 py-10"
+			data-challenge
+			data-slug={slug}
+			data-slot={view.slot}
+		>
+			<div class="overflow-hidden rounded border border-neutral-800 bg-neutral-900">
+
+				<!-- Bureau letterhead -->
+				<div class="border-b border-neutral-800 px-7 py-5">
+					<p class="font-mono text-xs font-medium tracking-[0.3em] text-neutral-300 uppercase">
+						Blackwood Investigative Bureau
+					</p>
+					<p class="mt-1 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+						Case Management Division &nbsp;·&nbsp; Internal System
+					</p>
+				</div>
+
+				<!-- Memo header -->
+				<div class="border-b border-neutral-800 px-7 py-6">
+					<p class="mb-5 font-mono text-[10px] tracking-[0.3em] text-neutral-600 uppercase">
+						Internal Memorandum
+					</p>
+
+					<dl class="grid grid-cols-[4.5rem_1fr] gap-x-5 gap-y-2">
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Date</dt>
+						<dd class="font-mono text-xs text-neutral-400">{q1.issuedOn}</dd>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Case</dt>
+						<dd class="font-mono text-xs text-neutral-400">71-C &nbsp;—&nbsp; COLD CASE REASSIGNMENT</dd>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Session</dt>
+						<dd class="font-mono text-[11px] tracking-[0.18em] text-neutral-600">{q1.sessionToken}</dd>
+					</dl>
+
+					<div class="my-5 border-t border-neutral-800/60"></div>
+
+					<dl class="grid grid-cols-[4.5rem_1fr] gap-x-5 gap-y-2">
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">To</dt>
+						<dd>
+							<p class="font-mono text-sm font-semibold tracking-[0.12em] text-neutral-100">{q1.designation}</p>
+							<p class="mt-0.5 font-mono text-[10px] text-neutral-600">Investigator &nbsp;/&nbsp; Roll {q1.rollNumber}</p>
+						</dd>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">From</dt>
+						<dd class="font-mono text-xs text-neutral-500">Case Management Division</dd>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Re</dt>
+						<dd class="font-mono text-xs text-neutral-500">Mira Castellan &nbsp;—&nbsp; Missing Persons (Cold Case)</dd>
+					</dl>
+				</div>
+
+				<!-- Memo body -->
+				<div class="border-b border-neutral-800 px-7 py-7 space-y-4">
+					<p class="text-sm leading-relaxed text-neutral-400">
+						This bureau has received administrative direction to reopen file 71-C,
+						originally logged in October 2015. The file concerns the disappearance
+						of Mira Castellan, a freelance investigator contracted to catalogue and
+						appraise the estate of Silas Vale following his death in the spring
+						of 2015.
+					</p>
+					<p class="text-sm leading-relaxed text-neutral-400">
+						Castellan's engagement was routine in scope. She was tasked with
+						documenting a private collection of historical objects — folk craft,
+						archival materials, and estate correspondence accumulated by the Vale
+						family over several decades. Her appraisal proceeded without incident
+						for approximately four months before contact with her ceased entirely.
+					</p>
+					<p class="text-sm leading-relaxed text-neutral-400">
+						The original investigation returned no cause, no evidence of foul play,
+						and no body. The case was classified unsolved and filed as 71-C.
+						It has remained inactive for eleven years.
+					</p>
+					<p class="text-sm leading-relaxed text-neutral-400">
+						You have been assigned as the reviewing investigator. All available case
+						materials are accessible through the standard archive system. Some
+						portions of the original file are incomplete; this is noted where
+						applicable.
+					</p>
+				</div>
+
+				<!-- Subject record -->
+				<div class="border-b border-neutral-800 bg-neutral-950/50 px-7 py-5">
+					<p class="mb-3 font-mono text-[10px] tracking-[0.25em] text-neutral-600 uppercase">Subject Record</p>
+					<dl class="grid grid-cols-[8rem_1fr] gap-x-5 gap-y-1.5">
+						<dt class="font-mono text-[10px] text-neutral-500">Name</dt>
+						<dd class="font-mono text-xs text-neutral-300">{q1.subjectName}</dd>
+						<dt class="font-mono text-[10px] text-neutral-500">Last known</dt>
+						<dd class="font-mono text-xs text-neutral-500">{q1.subjectLastSeen}</dd>
+						<dt class="font-mono text-[10px] text-neutral-500">Status</dt>
+						<dd class="font-mono text-xs text-neutral-600">{q1.subjectStatus}</dd>
+						<dt class="font-mono text-[10px] text-neutral-500">File</dt>
+						<dd class="font-mono text-[10px] text-neutral-500">71-C &nbsp;/&nbsp; BLACKWOOD INVESTIGATIVE BUREAU</dd>
+					</dl>
+				</div>
+
+				<!-- Revealed hints -->
+				<div
+					data-hints
+					class={`border-b border-neutral-800 px-7 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}
+				>
+					<ul class="space-y-2" data-hint-list>
+						{revealedHints.map((h) => (
+							<li class="flex gap-4" data-hint-number={h.hintNumber}>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<!-- Solved state -->
+				{isSolved && (
+					<div class="px-7 py-5">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							Designation confirmed. Casebook access granted. This assignment record is now read-only.
+						</p>
+					</div>
+				)}
+
+				<!-- Hint request + confirm form -->
+				{isCurrent && (
+					<div class="px-7 py-6 space-y-5">
+						{nextHint <= MAX_HINTS && (
+							<div>
+								<button
+									type="button"
+									data-hint-button
+									data-next-hint={nextHint}
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+								>
+									Request assistance note {nextHint}
+									<span class="ml-1 text-neutral-600">— halves score</span>
+								</button>
+							</div>
+						)}
+						<div>
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+								Confirm Designation to Accept Assignment
+							</p>
+							<form
+								data-submit-form
+								data-msg-verifying="Verifying with the bureau…"
+								data-msg-correct="Designation confirmed. Casebook access granted."
+								data-msg-incorrect="Designation not recognised. Check the memo header and try again."
+								data-msg-error="System error. Please try again."
+								data-btn-loading="Confirming…"
+							>
+								<div class="flex gap-2">
+									<input
+										type="text"
+										name="answer"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder="Your designation"
+										aria-label="Investigator designation"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+									/>
+									<button
+										type="submit"
+										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100"
+									>
+										Confirm
+									</button>
+								</div>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+							</form>
+						</div>
+					</div>
+				)}
+
+			</div>
+
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+				<span>BLACKWOOD INVESTIGATIVE BUREAU — INTERNAL</span>
+				<span>FILE 71-C</span>
+			</div>
+		</main>

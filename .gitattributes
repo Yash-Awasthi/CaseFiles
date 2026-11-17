@@ -1,0 +1,32 @@
+# Line endings, stated once so a Windows checkout cannot break the tooling.
+#
+# The repository is developed on Windows with core.autocrlf=true, which rewrites
+# text to CRLF on checkout. Two kinds of file must never carry CRLF:
+#
+#   * shell scripts — a CRLF after `#!/bin/sh` makes the shebang unresolvable, so
+#     the pre-commit hook would silently stop running on Linux and macOS;
+#   * YAML workflows and JSON — CRLF is legal but produces diff noise on every
+#     touch and breaks the exact-match checks in the scripts under scripts/.
+#
+# Binary assets are marked so git never attempts a conversion at all.
+* text=auto eol=lf
+
+*.sh text eol=lf
+.githooks/* text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.wav binary
+*.mp3 binary
+*.pdf binary

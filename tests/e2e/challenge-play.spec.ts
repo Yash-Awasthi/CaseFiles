@@ -1,19 +1,12 @@
-import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
 import { generateChallengeForParticipant } from '../../src/lib/challenges';
+import { sql, sqlVerified } from './helpers/db';
 
 const SLUG = 'case-files-dev-2026';
 const ROLL = 25_115_031;
 const SLOT = 1; // Q1, not attribution-enabled
-
-function sql(command: string) {
-	execSync(
-		`pnpm exec wrangler d1 execute case-files-db --local --command ${JSON.stringify(command)}`,
-		{ cwd: process.cwd(), stdio: 'ignore' },
-	);
-}
 
 /** Read the dev EVENT_SECRET the running server uses, from .dev.vars. */
 function devEventSecret(): string {
@@ -37,9 +30,17 @@ async function correctAnswer(): Promise<string> {
 }
 
 test.beforeAll(() => {
-	sql(`UPDATE events SET state='LIVE', started_at=unixepoch(), duration_seconds=3600 WHERE slug='${SLUG}';`);
+	sqlVerified(
+		`UPDATE events SET state='LIVE', started_at=unixepoch(), duration_seconds=3600 WHERE slug='${SLUG}';`,
+		`SELECT state FROM events WHERE slug='${SLUG}'`,
+		'LIVE',
+	);
+	sqlVerified(
+		`UPDATE participants SET current_challenge=1, score=0 WHERE roll_number=${ROLL};`,
+		`SELECT current_challenge FROM participants WHERE roll_number=${ROLL}`,
+		'1',
+	);
 	// Fresh state for this participant: back to slot 1, no prior hints/solves.
-	sql(`UPDATE participants SET current_challenge=1, score=0 WHERE roll_number=${ROLL};`);
 	sql(`DELETE FROM hint_usage WHERE participant_id=(SELECT id FROM participants WHERE roll_number=${ROLL});`);
 	sql(`DELETE FROM solves WHERE participant_id=(SELECT id FROM participants WHERE roll_number=${ROLL});`);
 	sql(`DELETE FROM submissions WHERE participant_id=(SELECT id FROM participants WHERE roll_number=${ROLL});`);
@@ -62,7 +63,8 @@ test('hint reveal persists + incorrect then correct solve advances', async ({ pa
 
 	await login(page);
 	await page.goto(`/${SLUG}/challenge/${SLOT}`);
-	await expect(page.getByText('INTERNAL MEMORANDUM')).toBeVisible();
+	const challenge = page.locator(`[data-challenge][data-slot="${SLOT}"]`);
+	await expect(challenge).toBeVisible();
 
 	// Reveal hint 1 → appears.
 	await page.click('[data-hint-button]');
@@ -82,7 +84,7 @@ test('hint reveal persists + incorrect then correct solve advances', async ({ pa
 	await page.fill('input[name="answer"]', answer);
 	await page.click('[data-submit-form] button[type="submit"]');
 	await page.waitForURL(`**/${SLUG}/challenge/2`);
-	await expect(page.getByText('OFFICIAL CASE RECORD')).toBeVisible();
+	await expect(page.locator('[data-challenge][data-slot="2"]')).toBeVisible();
 
 	// Previously solved challenge 1 is now read-only (no submit form).
 	await page.goto(`/${SLUG}/challenge/1`);

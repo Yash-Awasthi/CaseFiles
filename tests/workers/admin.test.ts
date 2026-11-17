@@ -4,6 +4,8 @@ import { freshDb, type Db } from './db';
 import {
 	adminActions,
 	announcements,
+	antiCheatEvents,
+	hintUsage,
 	challengeBypasses,
 	challenges,
 	events,
@@ -11,7 +13,7 @@ import {
 	sessions,
 	solves,
 } from '../../src/lib/db/schema';
-import { DEV_EVENT, seedEvent } from '../../src/lib/db/seed';
+import { DEV_EVENT, seedEvent } from '../helpers/seed';
 import { syncChallengeRows } from '../../src/lib/challenges/sync';
 import {
 	timingSafeEqual,
@@ -111,6 +113,16 @@ describe('session reset', () => {
 		await db.insert(sessions).values({ eventId: event.id, participantId: pids[0], tokenHash: 'hash-1', expiresAt: new Date(Date.now() + 3_600_000) });
 		const ch1 = (await db.select({ id: challenges.id }).from(challenges).where(and(eq(challenges.eventId, event.id), eq(challenges.slot, 1))).get())!.id;
 		await db.insert(solves).values({ eventId: event.id, participantId: pids[0], challengeId: ch1, timeFactor: 1000, hintFactor: 1000, finalScore: 100_000 });
+		// Hints bought and a strike already recorded: a session reset must not
+		// launder either of them.
+		await db.insert(hintUsage).values({ eventId: event.id, participantId: pids[0], challengeId: ch1, hintNumber: 1 });
+		await db.insert(antiCheatEvents).values({
+			eventId: event.id,
+			submitterParticipantId: pids[0],
+			challengeId: ch1,
+			matchedParticipantId: pids[1],
+			submittedAnswer: 'someone-elses-answer',
+		});
 		await db.update(participants).set({ score: 100_000, currentChallenge: 2 }).where(eq(participants.id, pids[0]));
 
 		const r = await resetParticipantSession(db, { eventId: event.id, participantId: pids[0] });
@@ -125,6 +137,9 @@ describe('session reset', () => {
 		expect(solveRows).toHaveLength(1);
 		const audit = await db.select().from(adminActions).where(eq(adminActions.actionType, 'admin_session_reset'));
 		expect(audit).toHaveLength(1);
+		// Hints and strikes survive too (m1.5.3): only the session row is revoked.
+		expect(await db.select().from(hintUsage).where(eq(hintUsage.participantId, pids[0]))).toHaveLength(1);
+		expect(await db.select().from(antiCheatEvents).where(eq(antiCheatEvents.submitterParticipantId, pids[0]))).toHaveLength(1);
 	});
 });
 

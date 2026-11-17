@@ -1,0 +1,188 @@
+---
+/**
+ * Q11 — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
+ * layout and the route are separable and the route stays small. The markup is
+ * moved verbatim; every value it reads arrives as a prop.
+ */
+import type { ChallengePageContext } from '../../lib/challenge-page/context';
+import type { PublicChallengeData } from '../../lib/challenges';
+import type { getRevealedHints } from '../../lib/hints';
+import { MAX_HINTS } from '../../lib/hints';
+
+type RevealedHint = Awaited<ReturnType<typeof getRevealedHints>>[number];
+
+interface Props {
+	isQ11: NonNullable<ChallengePageContext['isQ11']>;
+	q11: NonNullable<ChallengePageContext['q11']>;
+	view: PublicChallengeData;
+	slug: string;
+	isSolved: boolean;
+	isCurrent: boolean;
+	now: Date;
+	nextHint: number;
+	revealedHints: RevealedHint[];
+}
+
+const {
+	q11,
+	view,
+	slug,
+	isSolved,
+	isCurrent,
+	now,
+	nextHint,
+	revealedHints,
+} = Astro.props;
+---
+
+		<main
+			class="mx-auto w-full max-w-2xl px-4 py-10"
+			data-challenge
+			data-slug={slug}
+			data-slot={view.slot}
+		>
+			<!-- Portal header -->
+			<div class="overflow-hidden rounded border border-neutral-800 bg-neutral-900">
+
+				<div class="border-b border-neutral-800 bg-neutral-950/70 px-5 py-3">
+					<div class="flex items-center justify-between">
+						<div>
+							<p class="font-mono text-[10px] font-medium tracking-[0.22em] text-neutral-400 uppercase">
+								Vale Collection Provenance Verification System
+							</p>
+							<p class="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+								Historical ownership records &nbsp;&middot;&nbsp; Blackwood access ref: {q11.recordRef}
+							</p>
+						</div>
+						<span class="rounded border border-neutral-800 px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] text-neutral-500 uppercase">
+							Case 71-C
+						</span>
+					</div>
+				</div>
+
+				<!-- Object record header -->
+				<div class="border-b border-neutral-800 bg-neutral-950/30 px-5 py-3">
+					<dl class="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-1 font-mono text-[11px]">
+						<dt class="text-neutral-500">Object</dt>
+						<dd class="text-neutral-400">Doll #6 &mdash; Untitled Figure (Commission)</dd>
+						<dt class="text-neutral-500">Catalogue ID</dt>
+						<dd class="text-neutral-500">VALE-M-1882-047</dd>
+						<dt class="text-neutral-500">Record ref</dt>
+						<dd class="text-neutral-600">{q11.recordRef}</dd>
+						<dt class="text-neutral-500">Query date</dt>
+						<dd class="text-neutral-600">2015-04-09</dd>
+					</dl>
+				</div>
+
+				<!-- Verification status panel (populated by JS) -->
+				<div id="q11-status" class="border-b border-neutral-800 px-5 py-4">
+					<p class="font-mono text-[10px] tracking-[0.15em] text-neutral-500 uppercase">
+						Loading provenance records&hellip;
+					</p>
+				</div>
+
+				<!-- Ownership chain (populated by JS) -->
+				<div id="q11-chain" class="border-b border-neutral-800 px-5 py-5 min-h-[8rem]">
+					<p class="font-mono text-[10px] text-neutral-500">Querying archive&hellip;</p>
+				</div>
+
+				<!-- Re-check control -->
+				<div class="border-b border-neutral-800 bg-neutral-950/20 px-5 py-3 flex items-center justify-between">
+					<p class="font-mono text-[10px] text-neutral-500">
+						Verification scope controlled by browser storage (<code class="text-neutral-600">prov_clearance</code>)
+					</p>
+					<button
+						id="q11-refresh"
+						type="button"
+						class="font-mono text-[10px] tracking-[0.12em] text-neutral-600 uppercase transition-colors hover:text-neutral-400"
+					>
+						Re-check record
+					</button>
+				</div>
+
+				<!-- Revealed hints -->
+				<div
+					data-hints
+					class={`border-b border-neutral-800 px-5 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}
+				>
+					<ul class="space-y-2" data-hint-list>
+						{revealedHints.map((h) => (
+							<li class="flex gap-4" data-hint-number={h.hintNumber}>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<!-- Solved state -->
+				{isSolved && (
+					<div class="px-5 py-5">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							Suppressed owner identified. Provenance record filed. This entry is now read-only.
+						</p>
+					</div>
+				)}
+
+				<!-- Hint request + submit form -->
+				{isCurrent && (
+					<div class="px-5 py-6 space-y-5">
+						{nextHint <= MAX_HINTS && (
+							<div>
+								<button
+									type="button"
+									data-hint-button
+									data-next-hint={nextHint}
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+								>
+									Request assistance note {nextHint}
+									<span class="ml-1 text-neutral-600">&mdash; halves score</span>
+								</button>
+							</div>
+						)}
+						<div>
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+								Submit Suppressed Owner
+							</p>
+							<form
+								data-submit-form
+								data-msg-verifying="Cross-referencing with archive&hellip;"
+								data-msg-correct="Owner confirmed. Provenance record filed."
+								data-msg-incorrect="Name not confirmed. Check the full provenance chain carefully."
+								data-msg-error="System error. Please try again."
+								data-btn-loading="Checking&hellip;"
+							>
+								<div class="flex gap-2">
+									<input
+										type="text"
+										name="answer"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder="Name of suppressed previous owner"
+										aria-label="Suppressed previous owner name"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+									/>
+									<button
+										type="submit"
+										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100"
+									>
+										Submit
+									</button>
+								</div>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+							</form>
+						</div>
+					</div>
+				)}
+
+			</div>
+
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+				<span>VALE COLLECTION PROVENANCE VERIFICATION SYSTEM</span>
+				<span>FILE 71-C</span>
+			</div>
+		</main>
+
+<script>
+	import '../../scripts/widgets/provenance';
+</script>

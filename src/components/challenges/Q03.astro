@@ -1,0 +1,274 @@
+---
+/**
+ * Q03 — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
+ * layout and the route are separable and the route stays small. The markup is
+ * moved verbatim; every value it reads arrives as a prop.
+ */
+import type { ChallengePageContext } from '../../lib/challenge-page/context';
+import type { PublicChallengeData } from '../../lib/challenges';
+import type { getRevealedHints } from '../../lib/hints';
+import { MAX_HINTS } from '../../lib/hints';
+
+type RevealedHint = Awaited<ReturnType<typeof getRevealedHints>>[number];
+
+interface Props {
+	EVIDENCE: ChallengePageContext['EVIDENCE'];
+	evidence: ChallengePageContext['evidence'];
+	isQ3: NonNullable<ChallengePageContext['isQ3']>;
+	pageChanged20: ChallengePageContext['pageChanged20'];
+	pageChanged27: ChallengePageContext['pageChanged27'];
+	q3: NonNullable<ChallengePageContext['q3']>;
+	view: PublicChallengeData;
+	slug: string;
+	isSolved: boolean;
+	isCurrent: boolean;
+	now: Date;
+	nextHint: number;
+	revealedHints: RevealedHint[];
+}
+
+const {
+	q3,
+	view,
+	slug,
+	isSolved,
+	isCurrent,
+	now,
+	nextHint,
+	revealedHints,
+	EVIDENCE,
+	evidence,
+	pageChanged20,
+	pageChanged27,
+} = Astro.props;
+---
+
+		<main
+			class="mx-auto w-full max-w-2xl px-4 py-10"
+			data-challenge
+			data-slug={slug}
+			data-slot={view.slot}
+		>
+			<div class="overflow-hidden rounded border border-neutral-800 bg-neutral-900">
+
+				<!-- Bureau letterhead -->
+				<div class="border-b border-neutral-800 px-7 py-5">
+					<p class="font-mono text-xs font-medium tracking-[0.3em] text-neutral-300 uppercase">
+						Blackwood Investigative Bureau
+					</p>
+					<p class="mt-1 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+						Evidence Management &nbsp;·&nbsp; Physical Exhibits
+					</p>
+				</div>
+
+				<!-- Evidence header -->
+				<div class="border-b border-neutral-800 px-7 py-6">
+					<p class="mb-4 font-mono text-[10px] tracking-[0.3em] text-neutral-600 uppercase">
+						Evidence Item
+					</p>
+					<dl class="grid grid-cols-[7rem_1fr] gap-x-5 gap-y-2">
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Reference</dt>
+						<dd class="font-mono text-xs text-neutral-300">{q3.evidenceRef}</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Type</dt>
+						<dd class="font-mono text-xs text-neutral-500">Personal notebook — handwritten</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Subject</dt>
+						<dd class="font-mono text-xs text-neutral-500">CASTELLAN, M.</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Entry date</dt>
+						<dd class="font-mono text-xs text-neutral-500">{q3.notebookDate}</dd>
+
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Status</dt>
+						<dd class="font-mono text-xs text-neutral-600">RESTRICTED — reviewing investigator access only</dd>
+					</dl>
+				</div>
+
+				<!-- Scan viewer -->
+				<div class="border-b border-neutral-800 bg-neutral-950 px-7 py-6">
+					<p class="mb-3 font-mono text-[10px] tracking-[0.25em] text-neutral-500 uppercase">
+						Scan — page 1 of 1
+					</p>
+
+					<!--
+					  Forensic scan of Mira Castellan's private notebook.
+					  The address near the bottom (streetLine + district) is rendered in
+					  very low-contrast ink (#bdb3a9 on #ede7da). It is present in the
+					  SVG DOM and readable by inspecting the text nodes in DevTools.
+					  Applying a CSS contrast filter (filter: contrast(10)) to the
+					  #notebook-scan element makes the faded text visually legible.
+					  "THE" is underlined every time it appears in the visible notes.
+					-->
+					<svg
+						id="notebook-scan"
+						viewBox="0 0 540 400"
+						xmlns="http://www.w3.org/2000/svg"
+						class="w-full rounded shadow-lg"
+						aria-label="Scanned notebook page — evidence item EVD-71C-017"
+					>
+						<!-- Paper background -->
+						<rect width="540" height="400" fill="#ede7da"/>
+
+						<!-- Ruled lines -->
+						<line x1="0" y1="44"  x2="540" y2="44"  stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="66"  x2="540" y2="66"  stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="88"  x2="540" y2="88"  stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="110" x2="540" y2="110" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="132" x2="540" y2="132" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="154" x2="540" y2="154" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="176" x2="540" y2="176" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="198" x2="540" y2="198" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="220" x2="540" y2="220" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="242" x2="540" y2="242" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="264" x2="540" y2="264" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="286" x2="540" y2="286" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="308" x2="540" y2="308" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="330" x2="540" y2="330" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="352" x2="540" y2="352" stroke="#d8d0c4" stroke-width="0.5"/>
+						<line x1="0" y1="374" x2="540" y2="374" stroke="#d8d0c4" stroke-width="0.5"/>
+
+						<!-- Left margin rule -->
+						<line x1="52" y1="0" x2="52" y2="400" stroke="#e0b8b0" stroke-width="0.7"/>
+
+						<!-- Visible notebook text (dark ink: #2c2925) -->
+						<text font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#2c2925">
+
+							<!-- Date + location heading -->
+							<tspan x="64" y="38" font-style="italic" font-size="11" fill="#4a4540">Oct 2015 — Vale estate, catalogue day 14</tspan>
+
+							<!-- Lot entry -->
+							<tspan x="64" dy="22">Object log:  Lot 47  /  Doll #6  /  workshop records</tspan>
+
+							<!-- Blank ruled gap -->
+							<tspan x="64" dy="44"><tspan text-decoration="underline">THE</tspan> collection is not what it appears.</tspan>
+
+							<tspan x="64" dy="22"><tspan text-decoration="underline">THE</tspan> anomaly: chain breaks at 1878.</tspan>
+
+							<!-- Strikethrough entry -->
+							<tspan x="64" dy="22">Lot 47 — <tspan text-decoration="line-through" fill="#5a534d">catalogued correctly</tspan>  SEE AGAIN</tspan>
+
+							<!-- Gap -->
+							<tspan x="64" dy="44">If anything happens — send to:</tspan>
+
+						</text>
+
+						<!-- Faded address (ink barely distinguishable from paper) -->
+						<!-- streetLine and district are in the DOM — inspect or apply contrast filter -->
+						<text
+							font-family="Georgia, 'Times New Roman', serif"
+							font-size="13"
+							fill="#bdb3a9"
+							aria-label="Faded address text"
+						>
+							<tspan x="64" y="302">{q3.streetLine},</tspan>
+							<tspan x="64" dy="22">{q3.district}</tspan>
+						</text>
+
+						<!-- Final visible note -->
+						<text font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#2c2925">
+							<tspan x="64" y="368"><tspan text-decoration="underline">THE</tspan> files are incomplete. {pageChanged27
+								? <tspan text-decoration="line-through" fill="#5a534d">Follow the objects.</tspan>
+								: 'Follow the objects.'}</tspan>
+						</text>
+
+						<!-- The page is not the page you first read: lines appear as the case advances -->
+						{pageChanged20 && (
+							<text x="64" y="170" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-style="italic" fill="#4a4540">
+								<tspan text-decoration="underline">THE</tspan> doll faced the door this morning. I did not move it.
+							</text>
+						)}
+						{pageChanged27 && (
+							<text x="300" y="392" font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#2c2925">
+								Follow <tspan text-decoration="underline">THE</tspan> names.
+							</text>
+						)}
+
+					</svg>
+
+					<p class="mt-3 font-mono text-[9px] tracking-[0.15em] text-neutral-500 uppercase">
+						Forensic scan · EVD-71C-017 · Original held in secure evidence storage
+					</p>
+				</div>
+
+				<!-- Revealed hints -->
+				<div
+					data-hints
+					class={`border-b border-neutral-800 px-7 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}
+				>
+					<ul class="space-y-2" data-hint-list>
+						{revealedHints.map((h) => (
+							<li class="flex gap-4" data-hint-number={h.hintNumber}>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<!-- Solved state -->
+				{isSolved && (
+					<div class="px-7 py-5">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							Address confirmed. Evidence processed. This exhibit record is now read-only.
+						</p>
+					</div>
+				)}
+
+				<!-- Hint request + submit form -->
+				{isCurrent && (
+					<div class="px-7 py-6 space-y-5">
+						{nextHint <= MAX_HINTS && (
+							<div>
+								<button
+									type="button"
+									data-hint-button
+									data-next-hint={nextHint}
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+								>
+									Request assistance note {nextHint}
+									<span class="ml-1 text-neutral-600">— halves score</span>
+								</button>
+							</div>
+						)}
+						<div>
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+								Submit Address
+							</p>
+							<form
+								data-submit-form
+								data-msg-verifying="Cross-referencing with the archive…"
+								data-msg-correct="Address confirmed. Evidence record updated."
+								data-msg-incorrect="Address not recognised. Examine the notebook scan more carefully."
+								data-msg-error="System error. Please try again."
+								data-btn-loading="Checking…"
+							>
+								<div class="flex gap-2">
+									<input
+										type="text"
+										name="answer"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder="Street number, road name, district"
+										aria-label="Address from the notebook"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+									/>
+									<button
+										type="submit"
+										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100"
+									>
+										Submit
+									</button>
+								</div>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+							</form>
+						</div>
+					</div>
+				)}
+
+			</div>
+
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+				<span>BLACKWOOD INVESTIGATIVE BUREAU — EVIDENCE MANAGEMENT</span>
+				<span>FILE 71-C</span>
+			</div>
+		</main>

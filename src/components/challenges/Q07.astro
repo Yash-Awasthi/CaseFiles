@@ -1,0 +1,326 @@
+---
+/**
+ * Q07 — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
+ * layout and the route are separable and the route stays small. The markup is
+ * moved verbatim; every value it reads arrives as a prop.
+ */
+import type { ChallengePageContext } from '../../lib/challenge-page/context';
+import type { PublicChallengeData } from '../../lib/challenges';
+import type { getRevealedHints } from '../../lib/hints';
+import { MAX_HINTS } from '../../lib/hints';
+
+type RevealedHint = Awaited<ReturnType<typeof getRevealedHints>>[number];
+
+interface Props {
+	EVIDENCE: ChallengePageContext['EVIDENCE'];
+	evidence: ChallengePageContext['evidence'];
+	isQ7: NonNullable<ChallengePageContext['isQ7']>;
+	q7: NonNullable<ChallengePageContext['q7']>;
+	roll: ChallengePageContext['roll'];
+	view: PublicChallengeData;
+	slug: string;
+	isSolved: boolean;
+	isCurrent: boolean;
+	now: Date;
+	nextHint: number;
+	revealedHints: RevealedHint[];
+}
+
+const {
+	q7,
+	view,
+	slug,
+	isSolved,
+	isCurrent,
+	now,
+	nextHint,
+	revealedHints,
+	EVIDENCE,
+	evidence,
+	roll,
+} = Astro.props;
+---
+
+		<main
+			class="mx-auto w-full max-w-2xl px-4 py-10"
+			data-challenge
+			data-slug={slug}
+			data-slot={view.slot}
+		>
+			<!-- Evidence header -->
+			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-500">
+				<span class="tracking-[0.1em] uppercase">Case 71-C · Evidence Item 8</span>
+				<span class="tracking-[0.08em] text-neutral-600">{q7.photoRef} · INV-{roll}</span>
+			</div>
+
+			<div class="overflow-hidden rounded border border-neutral-700/60 bg-neutral-900">
+
+				<!-- Evidence label bar -->
+				<div class="border-b border-neutral-800 bg-neutral-950/70 px-5 py-3">
+					<div class="flex items-center justify-between">
+						<div>
+							<p class="font-mono text-[10px] font-medium tracking-[0.22em] text-neutral-400 uppercase">
+								Blackwood Evidence Viewer
+							</p>
+							<p class="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+								Photographic evidence &nbsp;·&nbsp; Vale estate collection &nbsp;·&nbsp; Ref: {q7.photoRef}
+							</p>
+						</div>
+						<span class="rounded border border-neutral-800 px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] text-neutral-500 uppercase">
+							Item 8
+						</span>
+					</div>
+				</div>
+
+				<!-- Photograph -->
+				<div class="relative border-b border-neutral-800 bg-neutral-950 p-4">
+
+					<!-- SVG estate photograph — sepia tones, 7 figures, seventh partially behind door frame -->
+					<svg
+						viewBox="0 0 560 370"
+						xmlns="http://www.w3.org/2000/svg"
+						style="width:100%;height:auto;display:block;"
+						aria-label="Historical estate photograph — group of figures in an interior room"
+						role="img"
+					>
+						<defs>
+							<!-- Subtle grain for aged paper feel -->
+							<filter id="q7grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+								<feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" stitchTiles="stitch" result="noise"/>
+								<feColorMatrix in="noise" type="saturate" values="0" result="grayNoise"/>
+								<feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="blended"/>
+								<feComposite in="blended" in2="SourceGraphic" operator="in"/>
+							</filter>
+							<!-- Vignette -->
+							<radialGradient id="q7vig" cx="50%" cy="50%" r="68%" fx="50%" fy="50%">
+								<stop offset="0%" stop-color="transparent"/>
+								<stop offset="100%" stop-color="#0a0804" stop-opacity="0.55"/>
+							</radialGradient>
+							<!-- Aged paper edge -->
+							<linearGradient id="q7edge" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" stop-color="#c8b48a"/>
+								<stop offset="100%" stop-color="#b8a47a"/>
+							</linearGradient>
+						</defs>
+
+						<!-- Photo paper background (sepia) -->
+						<rect width="560" height="370" fill="#bfae8c"/>
+
+						<!-- Interior back wall -->
+						<rect x="18" y="38" width="524" height="268" fill="#a89870"/>
+						<!-- Floor -->
+						<rect x="18" y="285" width="524" height="21" fill="#988a62"/>
+						<!-- Dado rail -->
+						<rect x="18" y="148" width="524" height="3" fill="#887a54" opacity="0.6"/>
+						<!-- Left pilaster -->
+						<rect x="18" y="38" width="3" height="268" fill="#8a7c56"/>
+						<!-- Right door frame / pilaster — partially obscures figure 7 -->
+						<rect x="485" y="38" width="4" height="268" fill="#887650"/>
+						<rect x="539" y="38" width="3" height="268" fill="#8a7c56"/>
+						<!-- Door opening (right side) — lighter warm tone -->
+						<rect x="489" y="40" width="50" height="264" fill="#cfc0a0" opacity="0.45"/>
+
+						<!-- Background shadow band (period interior feel) -->
+						<rect x="18" y="38" width="524" height="60" fill="#9a8c6a" opacity="0.4"/>
+
+						<!-- ─── Figure 1 (leftmost, clearly visible) ─── -->
+						<ellipse cx="72" cy="167" rx="14" ry="15" fill="#2a1c0c"/>
+						<rect x="56" y="182" width="32" height="66" rx="4" fill="#2a1c0c"/>
+						<rect x="53" y="248" width="13" height="30" rx="2" fill="#2a1c0c"/>
+						<rect x="69" y="248" width="13" height="30" rx="2" fill="#2a1c0c"/>
+
+						<!-- ─── Figure 2 ─── -->
+						<ellipse cx="135" cy="163" rx="13" ry="14" fill="#221608"/>
+						<rect x="120" y="177" width="30" height="70" rx="4" fill="#221608"/>
+						<rect x="117" y="247" width="12" height="32" rx="2" fill="#221608"/>
+						<rect x="132" y="247" width="12" height="32" rx="2" fill="#221608"/>
+
+						<!-- ─── Figure 3 ─── -->
+						<ellipse cx="197" cy="160" rx="14" ry="15" fill="#2a1c0c"/>
+						<rect x="181" y="175" width="32" height="72" rx="4" fill="#2a1c0c"/>
+						<rect x="178" y="247" width="13" height="33" rx="2" fill="#2a1c0c"/>
+						<rect x="194" y="247" width="13" height="33" rx="2" fill="#2a1c0c"/>
+
+						<!-- ─── Figure 4 (centre, slightly taller) ─── -->
+						<ellipse cx="269" cy="155" rx="15" ry="16" fill="#1c1006"/>
+						<rect x="252" y="171" width="34" height="76" rx="4" fill="#1c1006"/>
+						<rect x="249" y="247" width="14" height="35" rx="2" fill="#1c1006"/>
+						<rect x="266" y="247" width="14" height="35" rx="2" fill="#1c1006"/>
+
+						<!-- ─── Figure 5 ─── -->
+						<ellipse cx="339" cy="162" rx="13" ry="14" fill="#221608"/>
+						<rect x="324" y="176" width="30" height="70" rx="4" fill="#221608"/>
+						<rect x="321" y="246" width="12" height="32" rx="2" fill="#221608"/>
+						<rect x="336" y="246" width="12" height="32" rx="2" fill="#221608"/>
+
+						<!-- ─── Figure 6 ─── -->
+						<ellipse cx="402" cy="165" rx="13" ry="14" fill="#2a1c0c"/>
+						<rect x="387" y="179" width="30" height="68" rx="4" fill="#2a1c0c"/>
+						<rect x="384" y="247" width="12" height="31" rx="2" fill="#2a1c0c"/>
+						<rect x="399" y="247" width="12" height="31" rx="2" fill="#2a1c0c"/>
+
+						<!-- ─── Figure 7 (partially behind right door frame, slightly smaller) ─── -->
+						<!-- Body and legs behind the frame; only head + left shoulder visible -->
+						<ellipse cx="462" cy="170" rx="11" ry="12" fill="#1a1006" opacity="0.82"/>
+						<rect x="449" y="182" width="26" height="63" rx="3" fill="#1a1006" opacity="0.82"/>
+						<rect x="448" y="245" width="10" height="29" rx="2" fill="#1a1006" opacity="0.82"/>
+						<rect x="461" y="245" width="10" height="29" rx="2" fill="#1a1006" opacity="0.82"/>
+
+						<!-- Door frame occludes right portion of figure 7 -->
+						<rect x="481" y="38" width="8" height="268" fill="#a09070"/>
+
+						<!-- Grain overlay -->
+						<rect width="560" height="370" fill="#bfae8c" filter="url(#q7grain)" opacity="0.28"/>
+
+						<!-- Vignette overlay -->
+						<rect width="560" height="370" fill="url(#q7vig)"/>
+
+					</svg>
+
+					<!-- Photo edge / frame effect -->
+					<div class="pointer-events-none absolute inset-0 rounded-sm shadow-[inset_0_0_18px_rgba(0,0,0,0.55)]"></div>
+				</div>
+
+				<!-- Caption strip (printed on reverse of photograph) -->
+				<div class="border-b border-neutral-800 bg-neutral-950/50 px-5 py-3">
+					<p class="font-mono text-[9px] tracking-[0.14em] text-neutral-600 uppercase mb-1">Caption — printed on reverse</p>
+					<p class="font-mono text-[11px] italic text-neutral-400">
+						&ldquo;Six figures. Pembridge Municipal Archive. Undated.&rdquo;
+					</p>
+				</div>
+
+				<!-- EXIF metadata panel (expandable — participant must open it) -->
+				<div class="border-b border-neutral-800">
+					<details class="group">
+						<summary class="flex cursor-pointer select-none items-center justify-between px-5 py-3 font-mono text-[10px] tracking-[0.18em] text-neutral-600 uppercase transition-colors hover:text-neutral-400 list-none">
+							<span>EXIF Metadata</span>
+							<span class="text-neutral-500 group-open:hidden">▸ Show</span>
+							<span class="text-neutral-500 hidden group-open:inline">▾ Hide</span>
+						</summary>
+						<div class="border-t border-neutral-800/60 bg-neutral-950/30 px-5 py-4">
+							<table class="w-full font-mono text-[11px]">
+								<tbody class="divide-y divide-neutral-800/40">
+									<tr>
+										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">DateTimeOriginal</td>
+										<td class="py-1.5 text-neutral-400">{q7.exif.dateTimeOriginal}</td>
+									</tr>
+									<tr>
+										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">ImageDescription</td>
+										<td class="py-1.5 text-neutral-400">{q7.exif.imageDescription}</td>
+									</tr>
+									<tr>
+										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">GPSAreaInformation</td>
+										<td class="py-1.5 text-neutral-500 italic">[ENCODED — inspect raw file]</td>
+									</tr>
+									<tr>
+										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">Make</td>
+										<td class="py-1.5 text-neutral-500">{q7.exif.make}</td>
+									</tr>
+									<tr>
+										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">Software</td>
+										<td class="py-1.5 text-neutral-500">{q7.exif.software}</td>
+									</tr>
+									<tr>
+										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">Copyright</td>
+										<td class="py-1.5 text-neutral-500">{q7.exif.copyright}</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</details>
+				</div>
+
+				<!-- Q7: download raw SVG for XMP metadata inspection -->
+				<div class="border-b border-neutral-800 px-5 py-3 flex items-center gap-3">
+					<a
+						href="/case/photo/vale-estate"
+						download="vale-estate-photograph.svg"
+						class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase transition-colors hover:text-neutral-400"
+					>
+						↓ Download raw photograph file
+					</a>
+					<span class="font-mono text-[10px] text-neutral-600">— open in a text editor or use exiftool to inspect embedded metadata</span>
+				</div>
+
+				<!-- Revealed hints -->
+				<div
+					data-hints
+					class={`border-b border-neutral-800 px-5 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}
+				>
+					<ul class="space-y-2" data-hint-list>
+						{revealedHints.map((h) => (
+							<li class="flex gap-4" data-hint-number={h.hintNumber}>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+
+				<!-- Solved state -->
+				{isSolved && (
+					<div class="px-5 py-5">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							Location confirmed. Photograph evidence filed. This entry is now read-only.
+						</p>
+					</div>
+				)}
+
+				<!-- Hint request + submit form -->
+				{isCurrent && (
+					<div class="px-5 py-6 space-y-5">
+						{nextHint <= MAX_HINTS && (
+							<div>
+								<button
+									type="button"
+									data-hint-button
+									data-next-hint={nextHint}
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+								>
+									Request assistance note {nextHint}
+									<span class="ml-1 text-neutral-600">— halves score</span>
+								</button>
+							</div>
+						)}
+						<div>
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+								Identify the Source Location
+							</p>
+							<form
+								data-submit-form
+								data-msg-verifying="Consulting the archive metadata…"
+								data-msg-correct="Location confirmed. Archive record filed."
+								data-msg-incorrect="Location not confirmed. Review the image metadata carefully."
+								data-msg-error="System error. Please try again."
+								data-btn-loading="Checking…"
+							>
+								<div class="flex gap-2">
+									<input
+										type="text"
+										name="answer"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder="Source location as recorded in the metadata"
+										aria-label="Photograph source location"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+									/>
+									<button
+										type="submit"
+										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100"
+									>
+										Submit
+									</button>
+								</div>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+							</form>
+						</div>
+					</div>
+				)}
+
+			</div>
+
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+				<span>BLACKWOOD INVESTIGATIVE BUREAU — PHOTOGRAPHIC EVIDENCE</span>
+				<span>FILE 71-C</span>
+			</div>
+		</main>

@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.0.1",
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "packageManager": "pnpm@12.11.2",
   "scripts": {
@@ -22,8 +22,24 @@
     "db:seed:local": "wrangler d1 execute case-files-db --local --file scripts/seed-dev.sql",
     "db:reset:local": "rm -rf .wrangler/state/v3/d1 .wrangler/state/v3/do .wrangler/state/v3/ratelimit && pnpm db:migrate:local && pnpm db:seed:local",
     "replay:export": "node scripts/export-leaderboard.mjs",
+    "lint": "biome lint .",
+    "lint:ratchet": "node scripts/lint-ratchet.mjs --check",
+    "lint:baseline": "node scripts/lint-ratchet.mjs --update",
     "replay:scrub": "node scripts/scrub-static-replay.mjs",
-    "event:create": "tsx scripts/create-event.ts"
+    "check:pages": "node scripts/page-size.mjs --check",
+    "check:size": "node scripts/build-size.mjs --check",
+    "check:bundle": "tsx scripts/scrub-bundle.ts",
+    "check:hygiene": "node scripts/check-gitignore.mjs",
+    "check:audit": "node scripts/audit-deps.mjs",
+    "check:migrations": "node scripts/check-migrations.mjs",
+    "check:routes": "node scripts/route-contract.mjs",
+    "check:coverage": "node scripts/coverage-gate.mjs",
+    "event:create": "tsx scripts/create-event.ts",
+    "db:export": "tsx scripts/db-export.ts",
+    "db:restore": "tsx scripts/db-restore.ts",
+    "rehearse": "tsx scripts/rehearse-event.ts",
+    "load:live": "tsx scripts/load-live.ts",
+    "profile:q26": "tsx scripts/profile-q26.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.4",
@@ -35,10 +51,12 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@biomejs/biome": "^2.6.8",
     "@cloudflare/vitest-plugin": "^1.4.0",
     "@playwright/test": "^1.64.0",
     "@types/node": "^26.6.5",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
+    "@vitest/coverage-v8": "^5.1.1",
     "drizzle-kit": "1.0.0-rc.4",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",

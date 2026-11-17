@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { freshDb, type Db } from './db';
 import { announcements, events } from '../../src/lib/db/schema';
-import { DEV_EVENT, seedEvent } from '../../src/lib/db/seed';
+import { DEV_EVENT, seedEvent } from '../helpers/seed';
 import { syncLive, type LiveFrame } from '../../src/lib/live';
 
 let db: Db;

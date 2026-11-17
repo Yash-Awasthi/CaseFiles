@@ -1,0 +1,31 @@
+#!/bin/sh
+# Secret scan of what is about to be committed (m2.2).
+#
+# Install once per clone:
+#
+#   git config core.hooksPath .githooks
+#
+# The hook is skip-safe by design: gitleaks is not vendored, so a machine without
+# it would otherwise be unable to commit at all. It warns once per commit and lets
+# the commit through — CI runs the same scan with `--exit-code 1`, so a secret is
+# still caught before it can reach a shared branch. That trade is deliberate: a
+# hard failure on a missing tool teaches people to use `--no-verify`.
+set -u
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+	echo "pre-commit: gitleaks not installed — skipping local secret scan (CI still scans)."
+	echo "            install: https://github.com/gitleaks/gitleaks#installing"
+	exit 0
+fi
+
+# --staged scans exactly the index, so an unstaged edit cannot hide anything and
+# the scan matches the tree the commit will create.
+if ! gitleaks protect --staged --config .gitleaks.toml --redact --no-banner >/dev/null; then
+	echo "pre-commit: gitleaks found a secret in the staged changes."
+	echo "            The value above is redacted; run it yourself to see the finding:"
+	echo "              gitleaks protect --staged --config .gitleaks.toml"
+	echo "            Rotate the credential before committing it again."
+	exit 1
+fi
+
+exit 0

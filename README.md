@@ -24,16 +24,30 @@ Astro on Cloudflare Workers, D1 (SQLite) through Drizzle, a Durable Object per e
 updates, Workers Rate Limiting, Tailwind, Vitest and
 Playwright. Challenge evidence (audio, images, documents) is generated per player at request time.
 
+Live updates have three tiers, all served from the same D1 rows:
+
+1. **Primary** — a WebSocket into the event's Durable Object at `/api/events/live`
+   (`src/lib/live/`, class `EventLive`). Writes call `syncLive()` so the object pushes the frame.
+2. **Fallback** — when the socket never opens (a network that blocks WebSockets) the browser uses
+   SSE at `/api/events/stream`, which re-reads D1 every 4 s for at most ~80 s and then reconnects.
+3. **Last resort** — without `EventSource`, the page polls `/api/events/updates` every 6 s.
+
+Every tier is cursor-based, so a client that misses a frame recovers it from D1 on reconnect.
+
+**Hard limits:** at most **195 participants** per event (the codename pool is 195 names,
+`challenges/shared/codenames.ts`) and at most **48 hours** per event
+(`MAX_EVENT_DURATION_SECONDS = 172_800`, `src/lib/event/constants.ts`).
+
 ## Documentation
 
 - `PHASE13-story/ctf-story-bible.md`: the story, characters, and puzzle design
 - `CHALLENGE-AUDIT.md`: how each challenge plays and how it was verified
-- `PROGRESS.md`: build progress
+- `plan.md`: the consolidated plan — phases, tasks, proof commands
 - `CONTRIBUTING.md`: how to contribute
 
 ## Requirements
 
-- Node 24 or later (26 recommended), pnpm 12
+- Node 26 (the CI job, the Docker image and `engines` all pin 26), pnpm 12
 - A Cloudflare account (only for deploying)
 
 ## Run it locally

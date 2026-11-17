@@ -49,7 +49,11 @@ describe('3,480 participant/challenge engine coverage', () => {
 		}
 		expect(count).toBe(3480);
 		expect(seenPublic.size).toBe(3480);
-	}, 30_000); // 3,480 async crypto ops — allow 30s
+		// Measured on this Windows host: 450,818 ms for the full 116x30 sweep (each
+		// combination derives a challenge through several HMAC stages, ~130 ms).
+		// The full sweep is a security invariant (no privateData leak for ANY pair),
+		// so it is not sampled; CI on ubuntu is roughly an order of magnitude faster.
+	}, 600_000);
 
 	it('reproduces identically for sampled combinations', async () => {
 		for (const roll of [ROLLS[0], ROLLS[57], ROLLS[115]]) {

@@ -1,0 +1,62 @@
+# gitleaks (m2.2). Two gates use this file: the pre-commit hook in
+# .githooks/pre-commit and the `secret scan` job in .github/workflows/ci.yml.
+#
+# Scope decision: the rules below are the ones this project can actually violate.
+# The default gitleaks ruleset is kept (it catches provider key formats) and the
+# three credential shapes this app mints are added explicitly:
+#
+#   * a 64-character hex string — the documented `openssl rand -hex 32` form of
+#     EVENT_SECRET / RATE_LIMIT_SECRET / ADMIN_SECRET, and the access codes;
+#   * a wrangler `secret put` invocation with an inline value;
+#   * a .dev.vars assignment with a real-looking value.
+#
+# Allowlist is narrow on purpose: test fixtures, the documented placeholder values
+# in .env.example, and the planning/evidence documents, which quote the shapes
+# without holding a live credential. Nothing in src/ or scripts/ is allowlisted.
+title = "case-files CTF"
+description = "Secrets that would break a live event: event/admin/rate-limit keys and access codes."
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "casefiles-hex-secret"
+description = "64-char hex key (EVENT_SECRET / RATE_LIMIT_SECRET / ADMIN_SECRET / access code)"
+regex = '''(?i)(?:EVENT_SECRET|RATE_LIMIT_SECRET|ADMIN_SECRET|SECRET|TOKEN|ACCESS_CODE)[A-Z0-9_]*\s*[:=]\s*["']?([0-9a-f]{64})["']?'''
+secretGroup = 1
+tags = ["casefiles", "secret"]
+
+[[rules]]
+id = "casefiles-wrangler-secret-put"
+description = "wrangler secret put with an inline value"
+regex = '''wrangler\s+secret\s+put\s+[A-Z_]+\s+--?\S*["']?([A-Za-z0-9/+=]{24,})'''
+secretGroup = 1
+tags = ["casefiles", "cloudflare"]
+
+[[rules]]
+id = "casefiles-dev-vars-value"
+description = ".dev.vars assignment with a real-looking value"
+path = '''(?:^|/)\.dev\.vars(?:\.\w+)?$'''
+regex = '''(?m)^\s*[A-Z_]*(?:SECRET|TOKEN|KEY)\s*=\s*["']?([A-Za-z0-9+/=_\-]{32,})["']?\s*$'''
+secretGroup = 1
+tags = ["casefiles", "local"]
+
+[allowlist]
+description = "Fixtures, documented placeholders, and the planning documents that describe the shapes."
+paths = [
+  '''tests/.*''',
+  '''src/.*\.test\.ts''',
+  '''\.env\.example''',
+  '''plan\.md''',
+  '''docs/.*\.md''',
+  '''CHALLENGE-AUDIT\.md''',
+  '''PHASE13-story/.*''',
+  '''pnpm-lock\.yaml''',
+  '''worker-configuration\.d\.ts''',
+]
+# The dev placeholder values in .env.example and the test helpers are literally
+# `dev-only-change-me-…`; they are not credentials and no rule treats them as one.
+regexes = [
+  '''dev-only-change-me-[0-9a-f]+''',
+  '''scrub-bundle-not-a-secret-0+''',
+]

@@ -114,6 +114,19 @@ if (authed) {
 				</section>
 
 				<section class="rounded border border-neutral-800 p-4">
+					<h2 class="mb-2 text-sm uppercase tracking-widest text-neutral-500">Shared answers on fixed slots ({overview.sharedAnswers.length})</h2>
+					<p class="mb-2 text-xs text-neutral-500">
+						Ten slots answer identically for everyone, so an identical answer from two players is a
+						fact worth reading — not a verdict. See <code>docs/ANSWER-MODEL.md</code>.
+					</p>
+					<ul class="text-sm text-amber-300">
+						{overview.sharedAnswers.slice(0, 20).map((s) => (
+							<li>Q{s.slot} “{s.answer}” — rolls {s.rolls.join(', ')}</li>
+						))}
+					</ul>
+				</section>
+
+				<section class="rounded border border-neutral-800 p-4">
 					<h2 class="mb-2 text-sm uppercase tracking-widest text-neutral-500">First bloods · solve counts</h2>
 					<p class="text-sm text-neutral-400">First bloods: {overview.firstBloods.length}</p>
 					<p class="text-sm text-neutral-400">Solve counts: {overview.solveCounts.map((s) => `Q${s.slot}:${s.count}`).join('  ')}</p>
