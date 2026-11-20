@@ -39,7 +39,7 @@ import { createDb } from '../../../lib/db/client';
 import { getEnv } from '../../../lib/runtime';
 import { ensureCurrentEventState } from '../../../lib/event/state';
 import { canAccessCompetition } from '../../../lib/event/access';
-import { challenges } from '../../../lib/db/schema';
+import { challenges, solves } from '../../../lib/db/schema';
 import {
 	getPublicChallengeData,
 	getEventRoster,
@@ -52,6 +52,7 @@ import { getRevealedHints, MAX_HINTS } from '../../../lib/hints';
 import { CASEBOOK } from '../../../../challenges/shared/casebook';
 import type { DirectoryEntry } from '../../../../challenges/06/index';
 import { buildChallengePageContext } from '../../../lib/challenge-page/context';
+import { resultMessage } from '../../../lib/i18n/chrome';
 
 export const prerender = false;
 
@@ -110,8 +111,23 @@ const revealedHints = challengeRow
 	? await getRevealedHints(db, event.id, auth.participant.id, challengeRow.id, slot)
 	: [];
 
-const isCurrent = status === 'current';
-const isSolved  = status === 'solved';
+// A frontier slot can already be solved (slot 30 saturates at 30), so the solve
+// row decides: a finished player gets no answer form for the slot they closed.
+const frontierSolve = challengeRow
+	? await db
+			.select({ id: solves.id })
+			.from(solves)
+			.where(
+				and(
+					eq(solves.eventId, event.id),
+					eq(solves.participantId, auth.participant.id),
+					eq(solves.challengeId, challengeRow.id),
+				),
+			)
+			.get()
+	: undefined;
+const isCurrent = status === 'current' && !frontierSolve;
+const isSolved  = status === 'solved' || Boolean(frontierSolve);
 const nextHint  = revealedHints.length + 1;
 
 const {
@@ -184,29 +200,40 @@ const {
 	rollNumber: auth.participant.rollNumber,
 	currentChallenge: auth.participant.currentChallenge,
 });
+
+// No-JS submission outcome (m4.4): `/api/submit?format=html` redirects back here
+// with `?result=`. Rendered as a live region so a screen reader announces it.
+const noJsResult = Astro.url.searchParams.get('result');
+const noJsMessage = resultMessage(noJsResult);
 ---
 
 <Layout title={`Case 71-C · Q${slotLabel} — ${view.title}`}>
 <div class="relative min-h-screen bg-neutral-950 text-neutral-100">
 
+	{noJsMessage && (
+		<div role="status" aria-live="polite" class={`border-b px-5 py-2 text-center font-mono text-[11px] ${noJsResult === 'correct' ? 'border-emerald-900 bg-emerald-950/40 text-emerald-300' : 'border-amber-900 bg-amber-950/30 text-amber-300'}`}>
+			{noJsMessage}
+		</div>
+	)}
+
 	<!-- ── Shared navigation bar ──────────────────────────────────────────── -->
 	<nav class="sticky top-0 z-20 border-b border-neutral-800/70 bg-neutral-950/95 backdrop-blur-sm">
-		<div class="mx-auto flex h-10 max-w-3xl items-center justify-between px-5">
+		<div class="mx-auto flex h-11 max-w-3xl items-center justify-between gap-2 px-4 sm:px-5">
 
 			<a href={`/${slug}/home`}
-			   class="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.15em] text-neutral-600 transition-colors hover:text-neutral-400 uppercase">
+			   class="flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-[10px] tracking-[0.15em] text-neutral-400 transition-colors hover:text-neutral-400 uppercase">
 				{continuity ? '← Record' : '← Bureau'}
 			</a>
 
-			<div class="flex items-center gap-3 font-mono text-[10px] tracking-[0.2em]">
-				<span class="text-neutral-500">{continuity ? 'CONTINUITY' : 'CASE'}</span>
-				<span class="text-neutral-500">71-C</span>
-				<span class="text-neutral-600">·</span>
-				<span class="text-neutral-500">Q{slotLabel} / 30</span>
+			<div class="flex items-center gap-2 whitespace-nowrap font-mono text-[10px] tracking-[0.2em] sm:gap-3">
+				<span class="hidden text-neutral-400 sm:inline">{continuity ? 'CONTINUITY' : 'CASE'}</span>
+				<span class="hidden text-neutral-400 sm:inline">71-C</span>
+				<span class="hidden text-neutral-400 sm:inline">·</span>
+				<span class="text-neutral-400">Q{slotLabel} / 30</span>
 			</div>
 
-			<span class="font-mono text-[10px] tracking-[0.1em] text-neutral-500" title="Investigator designation">
-				INV-{roll}<span class="text-neutral-600"> · {codename}</span>
+			<span class="shrink-0 whitespace-nowrap font-mono text-[10px] tracking-[0.1em] text-neutral-400" title="Investigator designation">
+				INV-{roll}<span class="hidden text-neutral-400 sm:inline"> · {codename}</span>
 			</span>
 		</div>
 		<!-- Case progress line -->
@@ -217,7 +244,7 @@ const {
 	</nav>
 
 	{isSolved && CASEBOOK[view.slot] && (
-		<p class="mx-auto mt-6 max-w-2xl border-l border-emerald-900 px-4 font-mono text-[11px] leading-relaxed text-neutral-500">
+		<p class="mx-auto mt-6 max-w-2xl border-l border-emerald-900 px-4 font-mono text-[11px] leading-relaxed text-neutral-400">
 			<span class="text-emerald-700">CASE LOG · Q{slotLabel}</span> — {CASEBOOK[view.slot]}
 		</p>
 	)}

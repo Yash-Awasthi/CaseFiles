@@ -20,7 +20,7 @@ import { exactMatch } from '../../src/lib/challenges/validators';
 import { ALPHABETS } from '../../src/lib/crypto/constants';
 import type { ChallengeModule, GeneratedChallenge } from '../../src/lib/challenges/types';
 import {
-	MOLES, SCARS, PARTINGS, PHOTO_DEFS, portrait, sameMarks,
+	MOLES, SCARS, PARTINGS, PHOTO_DEFS, describeMarks, portrait, sameMarks,
 	type FaceMarks, type FaceLook,
 } from '../shared/portrait';
 
@@ -56,8 +56,11 @@ export function buildRegisterSvg(entries: readonly Q10Entry[]): string {
 			+ `<text x="${x + 20}" y="${y + 280}" font-family="Courier New, monospace" font-size="13" fill="#3a3020">REG ${String(e.register).padStart(3, '0')}</text>`
 			+ `<text x="${x + 20}" y="${y + 298}" font-family="Courier New, monospace" font-size="15" font-weight="bold" fill="#2a2018">${e.file}</text></g>`;
 	});
+	const description = entries.map((e) => `file ${e.file}, register ${String(e.register).padStart(3, '0')}: ${describeMarks(e.marks)}`).join('; ');
 	return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 740" width="900" height="740">${PHOTO_DEFS}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 740" width="900" height="740" role="img">
+<title>Missing persons register, 1978 — six surviving photographs</title>
+<desc>${description}</desc>${PHOTO_DEFS}
 <rect width="900" height="740" fill="#d8cfbb"/>
 <text x="30" y="36" font-family="Georgia, serif" font-size="20" fill="#2a2018">PEMBRIDGE CONSTABULARY — MISSING PERSONS REGISTER, 1978</text>
 <text x="30" y="58" font-family="Courier New, monospace" font-size="12" fill="#5a4e38">Entries 066–076 · surviving photographs only · entry 071 not present in register</text>
@@ -67,7 +70,9 @@ ${cells.join('\n')}
 
 export function buildDollSvg(marks: FaceMarks): string {
 	return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 620" width="620" height="620">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 620" width="620" height="620" role="img">
+<title>Catalogue photograph of Doll #6</title>
+<desc>Fired porcelain doll, painted features: ${describeMarks(marks)}.</desc>
 <clipPath id="frame"><rect x="30" y="30" width="560" height="480"/></clipPath>
 <rect width="620" height="620" fill="#1d1a17"/>
 <g clip-path="url(#frame)"><rect x="30" y="30" width="560" height="480" fill="#3b332c"/>
@@ -161,6 +166,8 @@ const challenge: ChallengeModule<Public, Q10Private> = {
 	validate(instance, normalizedAnswer) {
 		return exactMatch(normalizedAnswer, instance.privateData.answer);
 	},
+
+	artifactNames: ['doll.svg', 'register.svg'],
 
 	artifact(instance, name) {
 		if (name === 'doll.svg') return { body: buildDollSvg(instance.privateData.doll), contentType: SVG };

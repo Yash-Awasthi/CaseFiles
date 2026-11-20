@@ -17,7 +17,7 @@
  *    attempt persisted the solve but failed before advancing, a retry self-heals
  *    (the solve already exists → no double score; the guard still advances once).
  */
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { DB } from '../db/client';
 import type { SecretEnv } from '../crypto/secrets';
 import type { EventRow, ParticipantRow } from '../auth/types';
@@ -31,6 +31,7 @@ import {
 import { hasUsedHint } from '../hints';
 import { recordSolve } from '../scoring';
 import { classifyIncorrectSubmission, ELIMINATED_STATUS } from '../anti-cheat';
+import { flagFastSolve } from '../anti-cheat/review';
 import { claimFirstBlood } from '../first-blood';
 
 export type SubmitOutcome =
@@ -85,6 +86,36 @@ export async function processSubmission(
 		.get();
 	if (!challenge) return { outcome: 'not_found' };
 
+	// 2b. The frontier slot can already be solved (slot 30 saturates at 30), so the
+	//     solve row — not the progression counter — says whether this is answerable.
+	const existingSolve = await db
+		.select({ id: solves.id })
+		.from(solves)
+		.where(
+			and(
+				eq(solves.eventId, event.id),
+				eq(solves.participantId, participant.id),
+				eq(solves.challengeId, challenge.id),
+			),
+		)
+		.get();
+	// A repeat *behind* the frontier is a duplicate: the player has moved on (or has
+	// nothing left to answer), so re-submitting must not be treated as a retry. A
+	// repeat *at* the frontier is the crash-before-advance path — the solve exists but
+	// progression never moved — and replaying it self-heals, because `recordSolve` is
+	// insert-or-nothing.
+	if (existingSolve) {
+		const solved = await db
+			.select({ n: sql<number>`COUNT(*)` })
+			.from(solves)
+			.where(and(eq(solves.eventId, event.id), eq(solves.participantId, participant.id)))
+			.get();
+		const solvedCount = solved?.n ?? 0;
+		if (participant.currentChallenge > slot || solvedCount >= TOTAL_SLOTS) {
+			return { outcome: 'already_solved' };
+		}
+	}
+
 	// 3. Validate through the Phase 5 engine (normalization + module validator).
 	const roster = await getEventRoster(db, event.id);
 	const result = await validateChallengeAnswer(
@@ -127,6 +158,17 @@ export async function processSubmission(
 		challengeId: challenge.id,
 		basePoints: challenge.basePoints,
 		hintUsed,
+		solvedAt: now,
+	});
+
+	// 6a. Timing model (m5.2): a solve within 3 s of unlock is flagged for review.
+	// Never a strike, never a status change — the participant's experience is
+	// identical whether or not this fires.
+	await flagFastSolve(db, {
+		event,
+		participantId: participant.id,
+		challengeId: challenge.id,
+		slot,
 		solvedAt: now,
 	});
 

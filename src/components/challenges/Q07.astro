@@ -48,9 +48,9 @@ const {
 			data-slot={view.slot}
 		>
 			<!-- Evidence header -->
-			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-500">
+			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span class="tracking-[0.1em] uppercase">Case 71-C · Evidence Item 8</span>
-				<span class="tracking-[0.08em] text-neutral-600">{q7.photoRef} · INV-{roll}</span>
+				<span class="tracking-[0.08em] text-neutral-400">{q7.photoRef} · INV-{roll}</span>
 			</div>
 
 			<div class="overflow-hidden rounded border border-neutral-700/60 bg-neutral-900">
@@ -62,11 +62,11 @@ const {
 							<p class="font-mono text-[10px] font-medium tracking-[0.22em] text-neutral-400 uppercase">
 								Blackwood Evidence Viewer
 							</p>
-							<p class="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							<p class="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-neutral-400">
 								Photographic evidence &nbsp;·&nbsp; Vale estate collection &nbsp;·&nbsp; Ref: {q7.photoRef}
 							</p>
 						</div>
-						<span class="rounded border border-neutral-800 px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] text-neutral-500 uppercase">
+						<span class="rounded border border-neutral-800 px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] text-neutral-400 uppercase">
 							Item 8
 						</span>
 					</div>
@@ -183,7 +183,7 @@ const {
 
 				<!-- Caption strip (printed on reverse of photograph) -->
 				<div class="border-b border-neutral-800 bg-neutral-950/50 px-5 py-3">
-					<p class="font-mono text-[9px] tracking-[0.14em] text-neutral-600 uppercase mb-1">Caption — printed on reverse</p>
+					<p class="font-mono text-[9px] tracking-[0.14em] text-neutral-400 uppercase mb-1">Caption — printed on reverse</p>
 					<p class="font-mono text-[11px] italic text-neutral-400">
 						&ldquo;Six figures. Pembridge Municipal Archive. Undated.&rdquo;
 					</p>
@@ -192,37 +192,37 @@ const {
 				<!-- EXIF metadata panel (expandable — participant must open it) -->
 				<div class="border-b border-neutral-800">
 					<details class="group">
-						<summary class="flex cursor-pointer select-none items-center justify-between px-5 py-3 font-mono text-[10px] tracking-[0.18em] text-neutral-600 uppercase transition-colors hover:text-neutral-400 list-none">
+						<summary class="flex cursor-pointer select-none items-center justify-between px-5 py-3 font-mono text-[10px] tracking-[0.18em] text-neutral-400 uppercase transition-colors hover:text-neutral-400 list-none">
 							<span>EXIF Metadata</span>
-							<span class="text-neutral-500 group-open:hidden">▸ Show</span>
-							<span class="text-neutral-500 hidden group-open:inline">▾ Hide</span>
+							<span class="text-neutral-400 group-open:hidden">▸ Show</span>
+							<span class="text-neutral-400 hidden group-open:inline">▾ Hide</span>
 						</summary>
 						<div class="border-t border-neutral-800/60 bg-neutral-950/30 px-5 py-4">
 							<table class="w-full font-mono text-[11px]">
 								<tbody class="divide-y divide-neutral-800/40">
 									<tr>
-										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">DateTimeOriginal</td>
+										<td class="py-1.5 pr-6 text-neutral-400 whitespace-nowrap align-top">DateTimeOriginal</td>
 										<td class="py-1.5 text-neutral-400">{q7.exif.dateTimeOriginal}</td>
 									</tr>
 									<tr>
-										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">ImageDescription</td>
+										<td class="py-1.5 pr-6 text-neutral-400 whitespace-nowrap align-top">ImageDescription</td>
 										<td class="py-1.5 text-neutral-400">{q7.exif.imageDescription}</td>
 									</tr>
 									<tr>
-										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">GPSAreaInformation</td>
-										<td class="py-1.5 text-neutral-500 italic">[ENCODED — inspect raw file]</td>
+										<td class="py-1.5 pr-6 text-neutral-400 whitespace-nowrap align-top">GPSAreaInformation</td>
+										<td class="py-1.5 text-neutral-400 italic">[ENCODED — inspect raw file]</td>
 									</tr>
 									<tr>
-										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">Make</td>
-										<td class="py-1.5 text-neutral-500">{q7.exif.make}</td>
+										<td class="py-1.5 pr-6 text-neutral-400 whitespace-nowrap align-top">Make</td>
+										<td class="py-1.5 text-neutral-400">{q7.exif.make}</td>
 									</tr>
 									<tr>
-										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">Software</td>
-										<td class="py-1.5 text-neutral-500">{q7.exif.software}</td>
+										<td class="py-1.5 pr-6 text-neutral-400 whitespace-nowrap align-top">Software</td>
+										<td class="py-1.5 text-neutral-400">{q7.exif.software}</td>
 									</tr>
 									<tr>
-										<td class="py-1.5 pr-6 text-neutral-500 whitespace-nowrap align-top">Copyright</td>
-										<td class="py-1.5 text-neutral-500">{q7.exif.copyright}</td>
+										<td class="py-1.5 pr-6 text-neutral-400 whitespace-nowrap align-top">Copyright</td>
+										<td class="py-1.5 text-neutral-400">{q7.exif.copyright}</td>
 									</tr>
 								</tbody>
 							</table>
@@ -235,11 +235,11 @@ const {
 					<a
 						href="/case/photo/vale-estate"
 						download="vale-estate-photograph.svg"
-						class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase transition-colors hover:text-neutral-400"
+						class="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase transition-colors hover:text-neutral-400"
 					>
 						↓ Download raw photograph file
 					</a>
-					<span class="font-mono text-[10px] text-neutral-600">— open in a text editor or use exiftool to inspect embedded metadata</span>
+					<span class="font-mono text-[10px] text-neutral-400">— open in a text editor or use exiftool to inspect embedded metadata</span>
 				</div>
 
 				<!-- Revealed hints -->
@@ -250,8 +250,8 @@ const {
 					<ul class="space-y-2" data-hint-list>
 						{revealedHints.map((h) => (
 							<li class="flex gap-4" data-hint-number={h.hintNumber}>
-								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
-								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-400 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-400 leading-relaxed">{h.text}</span>
 							</li>
 						))}
 					</ul>
@@ -260,7 +260,7 @@ const {
 				<!-- Solved state -->
 				{isSolved && (
 					<div class="px-5 py-5">
-						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-400">
 							Location confirmed. Photograph evidence filed. This entry is now read-only.
 						</p>
 					</div>
@@ -275,15 +275,15 @@ const {
 									type="button"
 									data-hint-button
 									data-next-hint={nextHint}
-									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase transition-colors hover:text-neutral-300"
 								>
 									Request assistance note {nextHint}
-									<span class="ml-1 text-neutral-600">— halves score</span>
+									<span class="ml-1 text-neutral-400">— halves score</span>
 								</button>
 							</div>
 						)}
 						<div>
-							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
 								Identify the Source Location
 							</p>
 							<form
@@ -302,7 +302,7 @@ const {
 										spellcheck="false"
 										placeholder="Source location as recorded in the metadata"
 										aria-label="Photograph source location"
-										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-400 transition-colors focus:border-neutral-500 focus:outline-none"
 									/>
 									<button
 										type="submit"
@@ -311,7 +311,7 @@ const {
 										Submit
 									</button>
 								</div>
-								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-400" data-result aria-live="polite"></p>
 							</form>
 						</div>
 					</div>
@@ -319,7 +319,7 @@ const {
 
 			</div>
 
-			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span>BLACKWOOD INVESTIGATIVE BUREAU — PHOTOGRAPHIC EVIDENCE</span>
 				<span>FILE 71-C</span>
 			</div>

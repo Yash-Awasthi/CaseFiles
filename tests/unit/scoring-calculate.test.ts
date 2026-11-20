@@ -110,3 +110,33 @@ describe('authoritative timing derivation', () => {
 		expect(s.finalScore).toBe(75_000);
 	});
 });
+
+describe('scoring invariants (m5.3)', () => {
+	it('is monotonic in base points, with hints and the time floor applied', () => {
+		// The property that matters for a ramp: a later, harder slot must never be
+		// worth less than an earlier, easier one solved with the same behaviour.
+		for (const hint of [false, true]) {
+			for (const elapsed of [0, D / 2, D, D * 2]) {
+				let previous = -1;
+				for (const base of [50, 100, 150, 200, 300, 500]) {
+					const score = calculateSolveScore({ basePoints: base, elapsedSeconds: elapsed, durationSeconds: D, hintUsed: hint }).finalScore;
+					expect(score).toBeGreaterThan(previous);
+					previous = score;
+				}
+			}
+		}
+	});
+
+	it('never falls below the absolute floor or above the base, for any timing', () => {
+		for (const base of [50, 100, 200, 500]) {
+			for (const elapsed of [0, 1, D / 3, D, D * 2]) {
+				for (const hint of [false, true]) {
+					const score = calculateSolveScore({ basePoints: base, elapsedSeconds: Math.round(elapsed), durationSeconds: D, hintUsed: hint }).finalScore;
+					const floor = base * 1000 * 0.25;
+					expect(score).toBeGreaterThanOrEqual(floor);
+					expect(score).toBeLessThanOrEqual(base * 1000);
+				}
+			}
+		}
+	});
+});

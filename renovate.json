@@ -1,0 +1,40 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:recommended"],
+	"timezone": "Asia/Kolkata",
+	"schedule": ["before 6am on monday"],
+	"rangeStrategy": "pin",
+	"lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on the first day of the month"] },
+	"packageRules": [
+		{
+			"description": "Astro and its adapter move together: the adapter requires a matching Astro major.",
+			"groupName": "astro",
+			"matchPackageNames": ["astro", "@astrojs/cloudflare", "@astrojs/check", "@astrojs/*"]
+		},
+		{
+			"description": "Cloudflare runtime and tooling: compatibility_date follows the adapter, not the other way round.",
+			"groupName": "cloudflare",
+			"matchPackageNames": ["wrangler", "workers-types", "@cloudflare/*"]
+		},
+		{
+			"description": "Drizzle is pinned to an exact 1.0 RC; never auto-merge it. Move only RC to stable, with a migration diff (docs/STACK.md).",
+			"groupName": "drizzle",
+			"matchPackageNames": ["drizzle-orm", "drizzle-kit"],
+			"automerge": false,
+			"rangeStrategy": "pin"
+		},
+		{
+			"description": "Automerge only patch bumps of dev tooling, and only with green CI.",
+			"matchDepTypes": ["devDependencies"],
+			"matchUpdateTypes": ["patch"],
+			"automerge": true,
+			"automergeType": "pr"
+		},
+		{
+			"description": "No RC or preview on a runtime path (docs/STACK.md). @typescript/native-preview is dev-only and allowed here.",
+			"matchUpdateTypes": ["major"],
+			"automerge": false
+		}
+	],
+	"vulnerabilityAlerts": { "labels": ["security"] }
+}

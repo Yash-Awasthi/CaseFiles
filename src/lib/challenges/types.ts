@@ -109,6 +109,14 @@ export interface ChallengeModule<Public = unknown, Private = unknown> {
 		instance: GeneratedChallenge<Public, Private>,
 		name: string,
 	): ChallengeArtifact | null | Promise<ChallengeArtifact | null>;
+
+	/**
+	 * Every name `artifact` can answer for this instance, so the evidence set is
+	 * discoverable without hardcoding a list somewhere else (m3.4: determinism
+	 * checks, R2 prewarming and the memory measurement all need to enumerate it).
+	 * A function when the list depends on the instance, as Q26's 401 files do.
+	 */
+	artifactNames?: readonly string[] | ((instance: GeneratedChallenge<Public, Private>) => readonly string[]);
 }
 
 /** One downloadable evidence file produced by a module. */

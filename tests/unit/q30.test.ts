@@ -1,7 +1,7 @@
 /**
  * Q30 — The Subject
  * Personalized answer: SUBJECT (codename, same as Q1) / WITNESS (current Daniel), from a sealed record.
- * Formula: getCodename(rollNumber) — stride-37 permutation over 200-name pool.
+ * Formula: getCodename(rollNumber) — stride-37 permutation over a 1,000-name pool.
  * Q29 contribution: none (this IS the payoff).
  */
 import { describe, expect, it } from 'vitest';
@@ -13,7 +13,7 @@ import {
 } from '../../src/lib/challenges/engine';
 import { getChallengeBySlot, getChallengeByKey } from '../../src/lib/challenges/registry';
 import { getChallengeAccessStatus } from '../../src/lib/challenges/access';
-import { getCodename, CODENAME_POOL } from '../../challenges/shared/codenames';
+import { getCodename, CODENAME_POOL, EXTENDED_CODENAMES } from '../../challenges/shared/codenames';
 import { HEADER, type Q30Private } from '../../challenges/30-final/index';
 
 const ENV   = { EVENT_SECRET: 'q30-test-secret-DO-NOT-USE-00000000000' };
@@ -33,13 +33,13 @@ describe('Q30 registration', () => {
 });
 
 describe('Q30 codename derivation', () => {
-	it('getCodename uses stride-37 permutation over 200-name pool', () => {
-		// Verify the formula: idx = ((rollNumber - 1) * 37) % 200
+	it('getCodename uses stride-37 permutation over the full pool', () => {
 		const roll = ROLLS[0];
-		const expectedIdx = ((roll - 1) * 37) % CODENAME_POOL.length;
-		expect(getCodename(roll)).toBe(CODENAME_POOL[expectedIdx]);
+		const expectedIdx = ((roll - 1) * 37) % EXTENDED_CODENAMES.length;
+		expect(getCodename(roll)).toBe(EXTENDED_CODENAMES[expectedIdx]);
 	});
-	it('CODENAME_POOL has 195 entries', () => {
+	it('the pool is exactly 1,000 names, all curated or generated', () => {
+		expect(EXTENDED_CODENAMES).toHaveLength(1000);
 		expect(CODENAME_POOL).toHaveLength(195);
 	});
 	it('all pool entries are uppercase strings', () => {
@@ -47,8 +47,9 @@ describe('Q30 codename derivation', () => {
 			expect(name).toMatch(/^[A-Z]+$/);
 		});
 	});
-	it('pool has 195 unique entries', () => {
-		expect(new Set(CODENAME_POOL).size).toBe(195);
+	it('pool has 1,000 unique entries and no generated name collides with a curated one', () => {
+		expect(new Set(EXTENDED_CODENAMES).size).toBe(1000);
+		expect(CODENAME_POOL.every((name) => EXTENDED_CODENAMES.includes(name))).toBe(true);
 	});
 	it('consecutive rolls map to non-adjacent codenames (stride effect)', () => {
 		const a = getCodename(ROLLS[0]);
@@ -173,7 +174,7 @@ describe('Q30 capstone properties', () => {
 		expect(capstones).toHaveLength(1);
 		expect(capstones[0]).toBe(30);
 	});
-	it('subject is always a valid CODENAME_POOL entry', async () => {
-		for (const r of ROLLS.slice(0, 20)) expect(CODENAME_POOL).toContain((await priv(r)).codename);
+	it('subject is always an entry in the full codename pool', async () => {
+		for (const r of ROLLS.slice(0, 20)) expect(EXTENDED_CODENAMES).toContain((await priv(r)).codename);
 	});
 });

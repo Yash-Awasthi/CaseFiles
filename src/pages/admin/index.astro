@@ -7,6 +7,9 @@ import { ensureCurrentEventState } from '../../lib/event/state';
 import { resolveEventBySlug } from '../../lib/event/resolve';
 import { events } from '../../lib/db/schema';
 import { desc } from 'drizzle-orm';
+import { collusionPairs } from '../../lib/anti-cheat/patterns';
+import { submissionFlags } from '../../lib/db/schema';
+import { and, eq } from 'drizzle-orm';
 
 export const prerender = false;
 
@@ -16,6 +19,7 @@ const authed = await isAdmin(Astro.cookies, db);
 const slug = Astro.url.searchParams.get('event') ?? 'case-files-dev-2026';
 
 let overview: Awaited<ReturnType<typeof getAdminOverview>> | null = null;
+let signals: { pairs: Awaited<ReturnType<typeof collusionPairs>>; fastSolves: number } | null = null;
 let allEvents: { slug: string; name: string; state: string }[] = [];
 if (authed) {
 	allEvents = await db.select({ slug: events.slug, name: events.name, state: events.state }).from(events).orderBy(desc(events.id)).all();
@@ -24,6 +28,12 @@ if (authed) {
 		const now = new Date();
 		const event = await ensureCurrentEventState(db, ev, now);
 		overview = await getAdminOverview(db, event, now);
+		// Reviewer signals (m5.2): a list to read, never an action to take.
+		const [pairs, flags] = await Promise.all([
+			collusionPairs(db, event.id),
+			db.select({ id: submissionFlags.id }).from(submissionFlags).where(and(eq(submissionFlags.eventId, event.id), eq(submissionFlags.kind, 'fast_solve'))),
+		]);
+		signals = { pairs, fastSolves: flags.length };
 	}
 }
 ---
@@ -72,22 +82,34 @@ if (authed) {
 					<button data-act="advance" data-action="review" class="rounded border border-neutral-700 px-3 py-1 text-sm">Begin review</button>
 					<button data-act="advance" data-action="publish" class="rounded border border-neutral-700 px-3 py-1 text-sm">Publish results</button>
 					<form data-act-form="extend" class="flex items-center gap-1">
-						<input name="seconds" type="number" min="1" placeholder="secs" class="w-24 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
+						<input name="seconds" aria-label="Seconds to extend" type="number" min="1" placeholder="secs" class="w-24 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
 						<button class="rounded border border-neutral-700 px-3 py-1 text-sm">Extend</button>
 					</form>
 					<form data-act-form="announce" class="flex items-center gap-1">
-						<input name="message" type="text" placeholder="announcement" class="w-48 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
+						<input name="message" aria-label="Announcement text" type="text" placeholder="announcement" class="w-48 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
 						<button class="rounded border border-neutral-700 px-3 py-1 text-sm">Announce</button>
+						<button type="button" data-undo hidden class="rounded border border-amber-600/50 px-3 py-1 text-sm text-amber-300">Undo send</button>
 					</form>
 					<form data-act-form="reset-session" class="flex items-center gap-1">
-						<input name="participantId" type="number" placeholder="participantId" class="w-32 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
+						<input name="participantId" aria-label="Participant id" type="number" placeholder="participantId" class="w-32 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
 						<button class="rounded border border-neutral-700 px-3 py-1 text-sm">Reset session</button>
 					</form>
 					<form data-act-form="bypass" class="flex items-center gap-1">
-						<input name="slot" type="number" min="1" max="30" placeholder="slot" class="w-20 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
+						<input name="slot" aria-label="Challenge slot" type="number" min="1" max="30" placeholder="slot" class="w-20 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
 						<button class="rounded border border-amber-600/50 px-3 py-1 text-sm text-amber-300">Bypass</button>
 					</form>
+					<form data-act-form="adjust-score" class="flex items-center gap-1">
+						<input name="participantId" aria-label="Participant id" type="number" placeholder="participantId" class="w-32 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
+						<input name="score" aria-label="New score in milli-points" type="number" min="0" placeholder="score (milli)" class="w-28 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
+						<input name="reason" aria-label="Reason for the adjustment" type="text" placeholder="reason" class="w-40 rounded border border-neutral-700 bg-neutral-900 px-2 py-1 text-sm" />
+						<button class="rounded border border-amber-600/50 px-3 py-1 text-sm text-amber-300">Adjust score</button>
+					</form>
 					<p class="w-full min-h-[1rem] text-sm text-neutral-400" data-act-result></p>
+					<p class="w-full text-sm text-neutral-400">
+						<a class="underline" href={`/api/admin/preflight?event=${overview.event.slug}`} target="_blank" rel="noreferrer">Pre-flight check</a>
+						· <a class="underline" href={`/api/admin/report?event=${overview.event.slug}`} target="_blank" rel="noreferrer">Event report</a>
+						· <a class="underline" href={`/api/admin/report?event=${overview.event.slug}&format=csv`}>Report CSV</a>
+					</p>
 				</section>
 
 				<section class="rounded border border-neutral-800 p-4">
@@ -124,6 +146,28 @@ if (authed) {
 							<li>Q{s.slot} “{s.answer}” — rolls {s.rolls.join(', ')}</li>
 						))}
 					</ul>
+				</section>
+
+				<section class="rounded border border-neutral-800 p-4">
+					<h2 class="mb-2 text-sm uppercase tracking-widest text-neutral-500">Reviewer signals</h2>
+					<p class="mb-2 text-xs text-neutral-500">
+						Collusion pairs, impossible shared answers and fast solves. Read this list; nothing here
+						changes a score or a status. Download it as CSV from
+						<code>/api/admin/patterns?event={overview.event.slug}&amp;format=csv</code>.
+					</p>
+					<p class="text-sm text-neutral-400">Fast solves (&lt; 3 s after unlock): {signals?.fastSolves ?? 0}</p>
+					{signals && signals.pairs.length > 0 ? (
+						<ul class="mt-2 text-sm text-amber-300">
+							{signals.pairs.slice(0, 10).map((p) => (
+								<li>
+									{p.rollA} + {p.rollB} — order {Math.round(p.sequenceOverlap * 100)}%,
+									{p.sharedWrong} shared wrong, {p.sharedImpossible} impossible-identical
+								</li>
+							))}
+						</ul>
+					) : (
+						<p class="text-sm text-neutral-500">No pair above the threshold.</p>
+					)}
 				</section>
 
 				<section class="rounded border border-neutral-800 p-4">
@@ -169,14 +213,45 @@ if (authed) {
 			});
 		});
 		root.querySelectorAll<HTMLFormElement>('[data-act-form]').forEach((form) => {
-			form.addEventListener('submit', (e) => {
+			form.addEventListener('submit', async (e) => {
 				e.preventDefault();
 				const kind = form.dataset.actForm!;
 				const fd = new FormData(form);
 				if (kind === 'extend') post('/api/admin/extend', { seconds: Number(fd.get('seconds')) });
-				else if (kind === 'announce') post('/api/admin/announce', { message: String(fd.get('message')) });
+				else if (kind === 'announce') {
+					const message = String(fd.get('message'));
+					// Preview before sending: who is connected right now, and exactly what
+					// they will read. The server enforces the undo window; this only asks.
+					const preview = await fetch(`/api/admin/announce?event=${encodeURIComponent(eventSlug)}`).then((r) => (r.ok ? r.json() : null));
+					const audience = (preview as { audience?: number } | null)?.audience ?? 0;
+					if (!confirm(`Send to ${audience} live session(s)?\n\n${message}`)) return;
+					const res = await fetch('/api/admin/announce', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventSlug, message }) });
+					const data = (await res.json().catch(() => ({}))) as { id?: number; error?: string };
+					if (result) result.textContent = res.ok ? 'Sent — undo within 60 s' : `Error: ${data.error ?? res.status}`;
+					const undo = form.querySelector<HTMLButtonElement>('[data-undo]');
+					if (res.ok && undo && data.id) { undo.hidden = false; undo.dataset.id = String(data.id); }
+				}
 				else if (kind === 'reset-session') post('/api/admin/reset-session', { participantId: Number(fd.get('participantId')) });
 				else if (kind === 'bypass') { if (confirm('Bypass this challenge globally?')) post('/api/admin/bypass', { slot: Number(fd.get('slot')) }); }
+				else if (kind === 'adjust-score') {
+					if (!confirm('Replace this participant\'s score? The old value goes into the audit log.')) return;
+					post('/api/admin/adjust-score', {
+						participantId: Number(fd.get('participantId')),
+						score: Number(fd.get('score')),
+						reason: String(fd.get('reason')),
+					});
+				}
+			});
+		});
+
+		// Undo is a real withdrawal inside a server-enforced window, not a hidden row.
+		root.querySelectorAll<HTMLButtonElement>('[data-undo]').forEach((undo) => {
+			undo.addEventListener('click', async () => {
+				const id = undo.dataset.id;
+				if (!id) return;
+				const res = await fetch(`/api/admin/announce?event=${encodeURIComponent(eventSlug)}&id=${id}`, { method: 'DELETE' });
+				if (result) result.textContent = res.ok ? 'Announcement withdrawn' : 'Undo window has passed';
+				if (res.ok) undo.hidden = true;
 			});
 		});
 	}

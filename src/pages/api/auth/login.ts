@@ -8,8 +8,8 @@ import { isLoginAllowed } from '../../../lib/auth/authenticate';
 import { validateParticipantCredentials } from '../../../lib/auth/credentials';
 import { createSession } from '../../../lib/auth/sessions';
 import { setSessionCookie } from '../../../lib/auth/cookies';
-import { allowAttempt, hashIp, recordFailure } from '../../../lib/auth/rate-limit';
-import { RATE_LIMIT_PERIOD_SECONDS } from '../../../lib/auth/constants';
+import { hashIp, recordFailure } from '../../../lib/auth/rate-limit';
+import { checkLoginLimits } from '../../../lib/auth/login-gate';
 import { loginSchema } from '../../../lib/validation/auth';
 
 export const prerender = false;
@@ -105,14 +105,20 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 		: null;
 
 	// Every attempt spends from both limiters, so the IP limit is sized above the roster.
-	const rollOk = await allowAttempt(env.LOGIN_ROLL_LIMITER, `${event.id}:${rollNumber}`);
-	const ipOk = ipKey ? await allowAttempt(env.LOGIN_IP_LIMITER, `${event.id}:${ipKey.subject}`) : true;
-	if (!rollOk || !ipOk) {
-		const retry = RATE_LIMIT_PERIOD_SECONDS;
+	// The decision is the native binding; the refusal is audited in D1 (m3.6.2).
+	const limit = await checkLoginLimits({
+		db,
+		rollLimiter: env.LOGIN_ROLL_LIMITER,
+		ipLimiter: env.LOGIN_IP_LIMITER,
+		rollKey,
+		ipKey,
+	});
+	if (!limit.allowed) {
+		const retry = String(limit.retryAfterSeconds);
 		return isForm
 			? redirect(`${loginUrl}?error=rate_limited&retry=${retry}`)
-			: json({ error: 'rate_limited', retryAfterSeconds: retry }, 429, {
-					'retry-after': String(retry),
+			: json({ error: 'rate_limited', retryAfterSeconds: limit.retryAfterSeconds }, 429, {
+					'retry-after': retry,
 				});
 	}
 

@@ -183,9 +183,19 @@ const challenge: ChallengeModule<Public, Q26Private> = {
 	},
 
 	validate(instance, normalizedAnswer) {
-		const got = [...new Set(normalizedAnswer.toUpperCase().match(/P-\d{4}/g) ?? [])].sort();
-		return { correct: got.join(', ') === instance.privateData.answer };
+		const ids = normalizedAnswer.toUpperCase().match(/P-\d{4}/g) ?? [];
+		const got = [...new Set(ids)].sort();
+		// Separators (comma, space, semicolon) are tolerated; anything else is not an
+		// answer. Without this, "P-0137, …, P-0396x" solved the slot: the stray `x`
+		// survived the id extraction and the set still matched (m5.1 fixture).
+		const rest = normalizedAnswer.toUpperCase().replace(/P-\d{4}/g, '').replace(/[\s,;]+/g, '');
+		return { correct: got.join(', ') === instance.privateData.answer && rest === '' };
 	},
+
+	// 401 names: the search index plus every personnel file. The list does not depend
+	// on the instance (every file number is always openable), so it is a function only
+	// to match the shared signature.
+	artifactNames: () => ['index.txt', ...Array.from({ length: FILES }, (_, i) => `${pad(i + 1)}.txt`)],
 
 	artifact(instance, name) {
 		if (name === 'index.txt') return { body: buildIndex(instance.privateData), contentType: 'text/plain; charset=utf-8' };

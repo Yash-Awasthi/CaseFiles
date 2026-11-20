@@ -129,13 +129,15 @@ const challenge: ChallengeModule<Public, Q22Private> = {
 		return exactMatch(normalizedAnswer.replace(/\s+/g, ' '), instance.privateData.answer);
 	},
 
+	artifactNames: ['access-log.csv', 'card-register.csv'],
+
 	artifact(instance, name) {
 		const p = instance.privateData;
 		if (name === 'access-log.csv') {
-			return { body: ['timestamp,card,door,result', ...p.log.map((r) => r.join(','))].join('\n') + '\n', contentType: CSV };
+			return { body: `${['timestamp,card,door,result', ...p.log.map((r) => r.join(','))].join('\n')}\n`, contentType: CSV };
 		}
 		if (name === 'card-register.csv') {
-			return { body: ['card,holder,note', ...p.register.map((r) => r.map((v) => `"${v}"`).join(','))].join('\n') + '\n', contentType: CSV };
+			return { body: `${['card,holder,note', ...p.register.map((r) => r.map((v) => `"${v}"`).join(','))].join('\n')}\n`, contentType: CSV };
 		}
 		return null;
 	},

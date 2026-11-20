@@ -60,7 +60,37 @@ export const events = sqliteTable('events', {
 	// never stored in the DB — it comes from the runtime env. Frozen once LIVE.
 	secretVersion: text('secret_version').notNull().default('v1'),
 	createdAt: createdAt(),
+	// Retention (m6.3): participant data is purged 90 days after the event ends
+	// unless the organiser opts in to keep it. The flag lives on the event, so
+	// "we kept it on purpose" is a fact in the database, not a memory.
+	keepData: integer('keep_data', { mode: 'boolean' }).notNull().default(false),
+	endedAt: integer('ended_at', { mode: 'timestamp' }),
+	// Set when the retention purge removed this event's participant rows. Makes the
+	// job idempotent and leaves a record that the deletion happened.
+	purgedAt: integer('purged_at', { mode: 'timestamp' }),
 }, (t) => [uniqueIndex('events_slug_unique').on(t.slug)]);
+
+// ── teams ───────────────────────────────────────────────────────────────────
+/**
+ * Teams (optional, 2–4 players sharing one entry, one explicit captain).
+ *
+ * The captain is stored as a *roll number*, not a participant id: a roll is the
+ * stable identity across a roster rebuild, and keeping it here avoids a circular
+ * foreign key between `teams` and `participants`.
+ */
+export const teams = sqliteTable(
+	'teams',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		eventId: integer('event_id')
+			.notNull()
+			.references(() => events.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		captainRoll: integer('captain_roll').notNull(),
+		createdAt: createdAt(),
+	},
+	(t) => [uniqueIndex('teams_event_name_unq').on(t.eventId, t.name)],
+);
 
 // ── participants ────────────────────────────────────────────────────────────
 export const participants = sqliteTable(
@@ -82,6 +112,8 @@ export const participants = sqliteTable(
 			.default('registered'),
 		createdAt: createdAt(),
 		lastActiveAt: integer('last_active_at', { mode: 'timestamp' }),
+		// Optional team membership (team events, m5.5); null for a solo player.
+		teamId: integer('team_id').references(() => teams.id, { onDelete: 'set null' }),
 	},
 	(t) => [
 		// Enforces "one participant per roll number per event" AND serves as the
@@ -265,6 +297,36 @@ export const antiCheatEvents = sqliteTable(
 	],
 );
 
+/**
+ * Reviewer flags (m5.2). Separate from `anti_cheat_events` on purpose: that table
+ * IS the strike count, and a timing anomaly must never add a strike or disqualify
+ * anyone. One row per (event, participant, challenge, kind), so a retried
+ * submission cannot inflate the count.
+ */
+export const submissionFlags = sqliteTable(
+	'submission_flags',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		eventId: integer('event_id')
+			.notNull()
+			.references(() => events.id, { onDelete: 'cascade' }),
+		participantId: integer('participant_id')
+			.notNull()
+			.references(() => participants.id, { onDelete: 'cascade' }),
+		challengeId: integer('challenge_id')
+			.notNull()
+			.references(() => challenges.id, { onDelete: 'cascade' }),
+		kind: text('kind', { enum: ['fast_solve', 'collusion'] }).notNull(),
+		/** Human-readable evidence, e.g. "solved 1.2 s after unlock". */
+		detail: text('detail'),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		uniqueIndex('submission_flags_unq').on(t.eventId, t.participantId, t.challengeId, t.kind),
+		index('submission_flags_kind_idx').on(t.eventId, t.kind),
+	],
+);
+
 // ── first_bloods (one per challenge per event) ──────────────────────────────
 export const firstBloods = sqliteTable(
 	'first_bloods',
@@ -357,6 +419,13 @@ export const loginRateLimit = sqliteTable(
 			.notNull()
 			.default(sql`(unixepoch())`),
 		failureCount: integer('failure_count').notNull().default(0),
+		/**
+		 * Attempts refused by the Workers rate-limit binding, i.e. never checked against
+		 * a credential. Kept apart from `failure_count` because an operator needs to
+		 * tell "someone guessed wrong" from "someone hammered the door". Audit only:
+		 * nothing reads this to make a decision (m3.6.2).
+		 */
+		blockedCount: integer('blocked_count').notNull().default(0),
 	},
 	(t) => [
 		uniqueIndex('login_rate_limit_scope_unq').on(

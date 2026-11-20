@@ -3,13 +3,21 @@
  *
  * Serves a challenge module's personalised evidence file (image, audio, archive
  * record). Same gate as the challenge page: login, live event, slot unlocked.
+ *
+ * Cost (m3.3/m3.4): one D1 statement (the session join) per request, plus one R2
+ * read when the artefact is large enough to be cached. Generation is memoised per
+ * isolate and artefacts are immutable, so the same bytes come back without
+ * rebuilding: Q26's 400-file sweep went from 12.6 s / 4 statements per file to
+ * 3.5 s / ~1, measured by `pnpm profile:q26`.
  */
 import type { APIRoute } from 'astro';
 import { createDb } from '../../../../lib/db/client';
 import { getEnv } from '../../../../lib/runtime';
 import { gateArtifact } from '../../../../lib/challenges/artifact-gate';
+import { artefactKey, contentHash, readArtefact, writeArtefact } from '../../../../lib/challenges/artifact-cache';
 import { cachedChallenge, cachedRoster } from '../../../../lib/challenges/instance-cache';
 import { getChallengeBySlot, isValidSlot } from '../../../../lib/challenges';
+import type { ChallengeArtifact } from '../../../../lib/challenges/types';
 
 export const prerender = false;
 
@@ -26,26 +34,31 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
 	const denied = await gateArtifact(auth, slot);
 	if (denied) return denied;
 
-	// Q26 opens 400 of these in a row, and each one used to re-derive the instance
-	// from the seed (~31 ms and 4 D1 statements per file, `pnpm profile:q26`).
-	// Generation is deterministic, so the cached instance is the same bytes.
-	const roster = await cachedRoster(createDb(getEnv().DB), auth.event.id);
-	const { instance } = await cachedChallenge(
-		{ env: getEnv(), event: auth.event, rollNumber: auth.participant.rollNumber, roster },
-		slot,
-	);
-	const file = await module.artifact(instance, params.name ?? '');
-	if (!file) return notFound();
+	const name = params.name ?? '';
+	const env = getEnv();
+	const db = createDb(env.DB);
+	const roster = await cachedRoster(db, auth.event.id);
+	const rollNumber = auth.participant.rollNumber;
+	const key = artefactKey({ eventId: auth.event.id, secretVersion: auth.event.secretVersion, roster, rollNumber, slot, name });
 
-	// A validator too, not just `max-age` (m3.3): an artefact is byte-identical for
-	// the same (event, secret version, roll, slot, roster), so a revalidation after
-	// the hour — or a forced refresh — can be a 304 with no body. A plain
-	// `max-age` alone makes the first request after expiry re-send an audio file.
-	const etag = await artifactEtag(file.body);
+	// Cached first: on a hit the challenge is never generated at all.
+	let file: ChallengeArtifact | null = await readArtefact(env, key);
+	let hash: string;
+	if (file) {
+		hash = await contentHash(file.body);
+	} else {
+		const { instance } = await cachedChallenge({ env, event: auth.event, rollNumber, roster }, slot);
+		file = await module.artifact(instance, name);
+		if (!file) return notFound();
+		hash = await contentHash(file.body);
+		await writeArtefact(env, key, file, hash);
+	}
+
+	const etag = `W/"${hash.slice(0, 16)}"`;
 	const ifNoneMatch = request.headers.get('if-none-match');
 	const headers: Record<string, string> = {
 		'content-type': file.contentType,
-		// Evidence never changes for a player, and audio players re-request it while seeking.
+		// Immutable for this player, and audio players re-request it while seeking.
 		'cache-control': 'private, max-age=3600',
 		etag,
 		'x-content-type-options': 'nosniff',
@@ -59,15 +72,3 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
 
 	return new Response(file.body, { headers });
 };
-
-/**
- * SHA-256 of the artefact bytes, first 16 hex chars. Weak (`W/`) because this is a
- * byte hash, not a promise about transfer encoding — and it must be cheap enough to
- * compute on the cold path, where the bytes are already in hand.
- */
-async function artifactEtag(body: string | Uint8Array<ArrayBuffer>): Promise<string> {
-	const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body;
-	const digest = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
-	const hex = [...new Uint8Array(digest).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
-	return `W/"${hex}"`;
-}

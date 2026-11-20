@@ -1,0 +1,82 @@
+---
+/**
+ * One practice slot (fixed seed, no scoring). The prompt is the real generated
+ * evidence for the practice roll; the answer is checked by the same engine the
+ * event uses, and nothing is written.
+ */
+import Layout from '../../../layouts/Layout.astro';
+import { chrome, resultMessage } from '../../../lib/i18n/chrome';
+import { createDb } from '../../../lib/db/client';
+import { getEnv } from '../../../lib/runtime';
+import { ensureCurrentEventState } from '../../../lib/event/state';
+import { isPracticeSlot, PRACTICE_SLOTS, practiceChallenge, practiceEvidence, practiceOpen } from '../../../lib/practice';
+import { getChallengeBySlot } from '../../../lib/challenges';
+
+export const prerender = false;
+
+const auth = Astro.locals.auth;
+const slug = Astro.params.event as string;
+if (!auth || auth.event.slug !== slug) return Astro.redirect(`/${slug}/login`);
+
+const slot = Number(Astro.params.slot);
+if (!isPracticeSlot(slot)) return Astro.redirect(`/${slug}/practice`);
+
+const db = createDb(getEnv().DB);
+const event = await ensureCurrentEventState(db, auth.event, new Date());
+const open = practiceOpen(event);
+const module = getChallengeBySlot(slot);
+const view = await practiceChallenge({ EVENT_SECRET: getEnv().EVENT_SECRET }, { slug: event.slug, secretVersion: event.secretVersion }, slot);
+const evidence = practiceEvidence(view as Record<string, unknown>);
+const result = Astro.url.searchParams.get('result');
+const message = resultMessage(result);
+const prev = PRACTICE_SLOTS[PRACTICE_SLOTS.indexOf(slot) - 1];
+const next = PRACTICE_SLOTS[PRACTICE_SLOTS.indexOf(slot) + 1];
+---
+
+<Layout title={`${event.name} — practice Q${String(slot).padStart(2, '0')}`}>
+	<main class="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-5 px-6 py-10">
+		<header class="flex flex-wrap items-end justify-between gap-2 border-b border-neutral-800 pb-4">
+			<div>
+				<p class="font-mono text-[10px] tracking-[0.3em] text-neutral-400 uppercase">Practice · not scored</p>
+				<h1 class="mt-1 text-2xl font-semibold">Q{String(slot).padStart(2, '0')} — {module?.metadata.title}</h1>
+			</div>
+			<a href={`/${slug}/practice`} class="text-xs text-neutral-400 hover:text-neutral-200">All practice slots</a>
+		</header>
+
+		{message && (
+			<div role="status" aria-live="polite" class={`border-b px-3 py-2 font-mono text-[11px] ${result === 'correct' ? 'border-emerald-900 text-emerald-300' : 'border-amber-900 text-amber-300'}`}>
+				{message}
+			</div>
+		)}
+
+		<dl class="flex flex-col divide-y divide-neutral-800 rounded border border-neutral-800 bg-neutral-900/60 px-4 py-3 font-mono text-[12px]">
+			{evidence.map((row) => (
+				<div class="flex flex-col gap-0.5 py-2 sm:flex-row sm:gap-4">
+					<dt class="shrink-0 text-neutral-400 sm:w-48">{row.label}</dt>
+					<dd class="break-words text-neutral-200">{row.value}</dd>
+				</div>
+			))}
+		</dl>
+
+		{open ? (
+			<form method="post" action="/api/practice/submit?format=html" class="flex flex-col gap-2">
+				<input type="hidden" name="slug" value={slug} />
+				<input type="hidden" name="slot" value={slot} />
+				<label class="flex flex-col gap-1 text-sm">
+					<span class="text-neutral-400">{chrome.answerLabel}</span>
+					<input type="text" name="answer" autocomplete="off" spellcheck="false" required maxlength="256"
+						class="rounded border border-neutral-700 bg-neutral-950 px-4 py-2.5 text-sm text-neutral-100 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none" />
+				</label>
+				<button type="submit" class="self-start rounded bg-emerald-500 px-4 py-2 text-sm font-semibold text-neutral-950 hover:bg-emerald-400">{chrome.submit}</button>
+			</form>
+		) : (
+			<p class="text-sm text-amber-300">Practice is closed for this event.</p>
+		)}
+
+		<nav class="flex items-center justify-between border-t border-neutral-800 pt-4 text-xs text-neutral-400">
+			{prev ? <a href={`/${slug}/practice/${prev}`} class="hover:text-neutral-200">← Q{String(prev).padStart(2, '0')}</a> : <span />}
+			<span>Fixed investigator · nothing is recorded</span>
+			{next ? <a href={`/${slug}/practice/${next}`} class="hover:text-neutral-200">Q{String(next).padStart(2, '0')} →</a> : <span />}
+		</nav>
+	</main>
+</Layout>

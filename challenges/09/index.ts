@@ -84,7 +84,7 @@ export const LOT_47_ENTRY: Q9InventoryRow = {
 
 const CSV_HEAD = 'lot_id,catalogue_ref,item,date_acquired,origin,notes';
 const csv = (v: string) => (/[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-const lines = (...rows: string[]) => rows.join('\n') + '\n';
+const lines = (...rows: string[]) => `${rows.join('\n')}\n`;
 
 /** Text files in the archive by basename; the rest are binary and have no preview. */
 export const ARCHIVE_FILES: Readonly<Record<string, string>> = {
@@ -139,6 +139,8 @@ const challenge: ChallengeModule<Q9Public, Q9Private> = {
 	validate(instance, normalizedAnswer) {
 		return exactMatch(normalizedAnswer, instance.privateData.answer);
 	},
+
+	artifactNames: Object.keys(ARCHIVE_FILES),
 
 	artifact(_instance, name) {
 		const body = ARCHIVE_FILES[name];

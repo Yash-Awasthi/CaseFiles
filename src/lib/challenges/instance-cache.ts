@@ -19,6 +19,7 @@
  */
 import type { AuthContext } from '../auth/types';
 import type { DB } from '../db/client';
+import { rosterDigest } from './artifact-cache';
 import { generateChallengeForParticipant } from './engine';
 import { getEventRoster } from './roster';
 import type { GeneratedChallenge } from './types';
@@ -32,17 +33,6 @@ const rosters = new Map<number, { rolls: number[]; at: number }>();
 
 /** Rosters only change when an event is created or a player is added. */
 const ROSTER_TTL_MS = 5 * 60_000;
-
-function digest(rolls: number[]): string {
-	// FNV-1a over the canonical roster (ascending), so a roster edit invalidates
-	// every cached instance for that event instead of silently changing answers.
-	let hash = 0xcbf29ce484222325n;
-	for (const roll of rolls) {
-		hash ^= BigInt(roll);
-		hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn;
-	}
-	return `${rolls.length}:${hash.toString(16)}`;
-}
 
 function remember(key: string, value: GeneratedChallenge): void {
 	if (instances.size >= MAX_ENTRIES) {
@@ -69,7 +59,7 @@ export async function cachedChallenge(
 	context: { env: Env; event: AuthContext['event']; rollNumber: number; roster: number[] },
 	slot: number,
 ): Promise<{ instance: GeneratedChallenge; cached: boolean }> {
-	const key = `${context.event.id}:${context.rollNumber}:${slot}:${context.event.secretVersion}:${digest(context.roster)}`;
+	const key = `${context.event.id}:${context.rollNumber}:${slot}:${context.event.secretVersion}:${rosterDigest(context.roster)}`;
 	const hit = instances.get(key);
 	if (hit) {
 		// Refresh recency, not the value.

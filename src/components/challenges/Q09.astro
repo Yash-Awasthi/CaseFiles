@@ -46,9 +46,9 @@ const {
 			data-slot={view.slot}
 		>
 			<!-- Archive download reference header -->
-			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-500">
+			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span class="tracking-[0.1em] uppercase">Case 71-C · Evidence Archive</span>
-				<span class="tracking-[0.08em] text-neutral-600">{q9.downloadRef} · INV-{roll}</span>
+				<span class="tracking-[0.08em] text-neutral-400">{q9.downloadRef} · INV-{roll}</span>
 			</div>
 
 			<div class="overflow-hidden rounded border border-neutral-700/60 bg-neutral-900">
@@ -60,11 +60,11 @@ const {
 							<p class="font-mono text-[10px] font-medium tracking-[0.22em] text-neutral-400 uppercase">
 								Blackwood Archive System &mdash; Evidence Download
 							</p>
-							<p class="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							<p class="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-neutral-400">
 								Vale estate catalogue &nbsp;&middot;&nbsp; Ref: {q9.downloadRef}
 							</p>
 						</div>
-						<span class="rounded border border-neutral-800 px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] text-neutral-500 uppercase">
+						<span class="rounded border border-neutral-800 px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] text-neutral-400 uppercase">
 							16 files
 						</span>
 					</div>
@@ -72,7 +72,7 @@ const {
 
 				<!-- Archive info strip -->
 				<div class="border-b border-neutral-800 bg-neutral-950/30 px-5 py-2">
-					<div class="flex flex-wrap gap-x-5 gap-y-0.5 font-mono text-[10px] text-neutral-500">
+					<div class="flex flex-wrap gap-x-5 gap-y-0.5 font-mono text-[10px] text-neutral-400">
 						<span>Source: VALE-ESTATE-2015-04.zip</span>
 						<span>Manifest date: 2015-04-07</span>
 						<span>Case 71-C archival copy</span>
@@ -84,10 +84,10 @@ const {
 					<table class="w-full min-w-[36rem] font-mono text-[11px]">
 						<thead>
 							<tr class="border-b border-neutral-800/60 bg-neutral-950/40">
-								<th class="px-4 py-2 text-left text-[9px] tracking-[0.15em] text-neutral-500 uppercase font-normal">Path</th>
-								<th class="px-3 py-2 text-right text-[9px] tracking-[0.15em] text-neutral-500 uppercase font-normal whitespace-nowrap">Manifest (B)</th>
-								<th class="px-3 py-2 text-right text-[9px] tracking-[0.15em] text-neutral-500 uppercase font-normal whitespace-nowrap">Actual (B)</th>
-								<th class="px-4 py-2 text-left text-[9px] tracking-[0.15em] text-neutral-500 uppercase font-normal">Status</th>
+								<th class="px-4 py-2 text-left text-[9px] tracking-[0.15em] text-neutral-400 uppercase font-normal">Path</th>
+								<th class="px-3 py-2 text-right text-[9px] tracking-[0.15em] text-neutral-400 uppercase font-normal whitespace-nowrap">Manifest (B)</th>
+								<th class="px-3 py-2 text-right text-[9px] tracking-[0.15em] text-neutral-400 uppercase font-normal whitespace-nowrap">Actual (B)</th>
+								<th class="px-4 py-2 text-left text-[9px] tracking-[0.15em] text-neutral-400 uppercase font-normal">Status</th>
 							</tr>
 						</thead>
 						<tbody class="divide-y divide-neutral-800/40">
@@ -95,68 +95,68 @@ const {
 							<!-- MANIFEST.txt -->
 							<tr data-q9-file="MANIFEST.txt"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="px-4 py-2 text-neutral-500">MANIFEST.txt</td>
-								<td class="px-3 py-2 text-right text-neutral-500">2,847</td>
-								<td class="px-3 py-2 text-right text-neutral-500">2,847</td>
+								<td class="px-4 py-2 text-neutral-400">MANIFEST.txt</td>
+								<td class="px-3 py-2 text-right text-neutral-400">2,847</td>
+								<td class="px-3 py-2 text-right text-neutral-400">2,847</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 
 							<!-- correspondence/ -->
 							<tr class="bg-neutral-950/30">
-								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-600 uppercase" colspan="4">correspondence/</td>
+								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-400 uppercase" colspan="4">correspondence/</td>
 							</tr>
 							<tr data-q9-file="correspondence/letter-solicitor-01.pdf"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">letter-solicitor-01.pdf</td>
-								<td class="px-3 py-2 text-right text-neutral-500">84,291</td>
-								<td class="px-3 py-2 text-right text-neutral-500">84,291</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">letter-solicitor-01.pdf</td>
+								<td class="px-3 py-2 text-right text-neutral-400">84,291</td>
+								<td class="px-3 py-2 text-right text-neutral-400">84,291</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<tr data-q9-file="correspondence/letter-solicitor-02.pdf"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">letter-solicitor-02.pdf</td>
-								<td class="px-3 py-2 text-right text-neutral-500">76,188</td>
-								<td class="px-3 py-2 text-right text-neutral-500">76,188</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">letter-solicitor-02.pdf</td>
+								<td class="px-3 py-2 text-right text-neutral-400">76,188</td>
+								<td class="px-3 py-2 text-right text-neutral-400">76,188</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<tr data-q9-file="correspondence/letter-auctioneer-01.pdf"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">letter-auctioneer-01.pdf</td>
-								<td class="px-3 py-2 text-right text-neutral-500">91,440</td>
-								<td class="px-3 py-2 text-right text-neutral-500">91,440</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">letter-auctioneer-01.pdf</td>
+								<td class="px-3 py-2 text-right text-neutral-400">91,440</td>
+								<td class="px-3 py-2 text-right text-neutral-400">91,440</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 
 							<!-- inventory/ -->
 							<tr class="bg-neutral-950/30">
-								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-600 uppercase" colspan="4">inventory/</td>
+								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-400 uppercase" colspan="4">inventory/</td>
 							</tr>
 							<tr data-q9-file="inventory/inventory-furniture.csv"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">inventory-furniture.csv</td>
-								<td class="px-3 py-2 text-right text-neutral-500">1,247</td>
-								<td class="px-3 py-2 text-right text-neutral-500">1,247</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">inventory-furniture.csv</td>
+								<td class="px-3 py-2 text-right text-neutral-400">1,247</td>
+								<td class="px-3 py-2 text-right text-neutral-400">1,247</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<tr data-q9-file="inventory/inventory-silverware.csv"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">inventory-silverware.csv</td>
-								<td class="px-3 py-2 text-right text-neutral-500">892</td>
-								<td class="px-3 py-2 text-right text-neutral-500">892</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">inventory-silverware.csv</td>
+								<td class="px-3 py-2 text-right text-neutral-400">892</td>
+								<td class="px-3 py-2 text-right text-neutral-400">892</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<tr data-q9-file="inventory/inventory-textiles.csv"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">inventory-textiles.csv</td>
-								<td class="px-3 py-2 text-right text-neutral-500">1,044</td>
-								<td class="px-3 py-2 text-right text-neutral-500">1,044</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">inventory-textiles.csv</td>
+								<td class="px-3 py-2 text-right text-neutral-400">1,044</td>
+								<td class="px-3 py-2 text-right text-neutral-400">1,044</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<tr data-q9-file="inventory/inventory-ceramics.csv"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">inventory-ceramics.csv</td>
-								<td class="px-3 py-2 text-right text-neutral-500">788</td>
-								<td class="px-3 py-2 text-right text-neutral-500">788</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">inventory-ceramics.csv</td>
+								<td class="px-3 py-2 text-right text-neutral-400">788</td>
+								<td class="px-3 py-2 text-right text-neutral-400">788</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<!-- The anomalous file — highlighted amber -->
@@ -164,79 +164,79 @@ const {
 							    data-q9-target="1"
 							    class="cursor-pointer select-none transition-colors hover:bg-amber-950/40">
 								<td class="pl-8 pr-4 py-2 text-amber-500/80">inventory-dolls-figures.csv</td>
-								<td class="px-3 py-2 text-right text-neutral-600">4,892</td>
+								<td class="px-3 py-2 text-right text-neutral-400">4,892</td>
 								<td class="px-3 py-2 text-right text-amber-600 font-medium">5,341</td>
 								<td class="px-4 py-2 text-[10px] text-amber-600">&#9888; MISMATCH</td>
 							</tr>
 
 							<!-- photographs/ -->
 							<tr class="bg-neutral-950/30">
-								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-600 uppercase" colspan="4">photographs/</td>
+								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-400 uppercase" colspan="4">photographs/</td>
 							</tr>
 							<tr data-q9-file="photographs/estate-exterior.jpg"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">estate-exterior.jpg</td>
-								<td class="px-3 py-2 text-right text-neutral-500">2,847,291</td>
-								<td class="px-3 py-2 text-right text-neutral-500">2,847,291</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">estate-exterior.jpg</td>
+								<td class="px-3 py-2 text-right text-neutral-400">2,847,291</td>
+								<td class="px-3 py-2 text-right text-neutral-400">2,847,291</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<tr data-q9-file="photographs/collection-overview.jpg"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">collection-overview.jpg</td>
-								<td class="px-3 py-2 text-right text-neutral-500">3,108,442</td>
-								<td class="px-3 py-2 text-right text-neutral-500">3,108,442</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">collection-overview.jpg</td>
+								<td class="px-3 py-2 text-right text-neutral-400">3,108,442</td>
+								<td class="px-3 py-2 text-right text-neutral-400">3,108,442</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<tr data-q9-file="photographs/interior-library.jpg"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">interior-library.jpg</td>
-								<td class="px-3 py-2 text-right text-neutral-500">2,219,877</td>
-								<td class="px-3 py-2 text-right text-neutral-500">2,219,877</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">interior-library.jpg</td>
+								<td class="px-3 py-2 text-right text-neutral-400">2,219,877</td>
+								<td class="px-3 py-2 text-right text-neutral-400">2,219,877</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 
 							<!-- receipts/ -->
 							<tr class="bg-neutral-950/30">
-								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-600 uppercase" colspan="4">receipts/</td>
+								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-400 uppercase" colspan="4">receipts/</td>
 							</tr>
 							<tr data-q9-file="receipts/receipt-001-furniture.pdf"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">receipt-001-furniture.pdf</td>
-								<td class="px-3 py-2 text-right text-neutral-500">48,220</td>
-								<td class="px-3 py-2 text-right text-neutral-500">48,220</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">receipt-001-furniture.pdf</td>
+								<td class="px-3 py-2 text-right text-neutral-400">48,220</td>
+								<td class="px-3 py-2 text-right text-neutral-400">48,220</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<tr data-q9-file="receipts/receipt-002-general.pdf"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">receipt-002-general.pdf</td>
-								<td class="px-3 py-2 text-right text-neutral-500">52,884</td>
-								<td class="px-3 py-2 text-right text-neutral-500">52,884</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">receipt-002-general.pdf</td>
+								<td class="px-3 py-2 text-right text-neutral-400">52,884</td>
+								<td class="px-3 py-2 text-right text-neutral-400">52,884</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 
 							<!-- appraisal/ -->
 							<tr class="bg-neutral-950/30">
-								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-600 uppercase" colspan="4">appraisal/</td>
+								<td class="px-4 py-1.5 text-[9px] tracking-[0.12em] text-neutral-400 uppercase" colspan="4">appraisal/</td>
 							</tr>
 							<tr data-q9-file="appraisal/appraisal-summary.pdf"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">appraisal-summary.pdf</td>
-								<td class="px-3 py-2 text-right text-neutral-500">118,844</td>
-								<td class="px-3 py-2 text-right text-neutral-500">118,844</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">appraisal-summary.pdf</td>
+								<td class="px-3 py-2 text-right text-neutral-400">118,844</td>
+								<td class="px-3 py-2 text-right text-neutral-400">118,844</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 							<tr data-q9-file="appraisal/appraisal-notes.txt"
 							    class="cursor-pointer select-none transition-colors hover:bg-neutral-800/40">
-								<td class="pl-8 pr-4 py-2 text-neutral-600">appraisal-notes.txt</td>
-								<td class="px-3 py-2 text-right text-neutral-500">3,891</td>
-								<td class="px-3 py-2 text-right text-neutral-500">3,891</td>
+								<td class="pl-8 pr-4 py-2 text-neutral-400">appraisal-notes.txt</td>
+								<td class="px-3 py-2 text-right text-neutral-400">3,891</td>
+								<td class="px-3 py-2 text-right text-neutral-400">3,891</td>
 								<td class="px-4 py-2 text-[10px] text-emerald-700">&#10003; MATCH</td>
 							</tr>
 
 						</tbody>
 					</table>
 
-					<p class="px-5 py-2 font-mono text-[9px] text-neutral-600">
+					<p class="px-5 py-2 font-mono text-[9px] text-neutral-400">
 						Click any file to view contents &nbsp;&mdash;&nbsp; 15 of 16 files pass integrity check
 					</p>
 				</div>
@@ -244,12 +244,12 @@ const {
 				<!-- File viewer (hidden until user clicks a file) -->
 				<div id="q9-viewer" class="hidden border-b border-neutral-800">
 					<div class="flex items-center justify-between border-b border-neutral-800/50 bg-neutral-950/50 px-5 py-2">
-						<p class="font-mono text-[10px] text-neutral-500 uppercase tracking-[0.1em]">
-							Viewing: <span id="q9-viewer-path" class="text-neutral-500 normal-case tracking-normal"></span>
+						<p class="font-mono text-[10px] text-neutral-400 uppercase tracking-[0.1em]">
+							Viewing: <span id="q9-viewer-path" class="text-neutral-400 normal-case tracking-normal"></span>
 						</p>
 						<button id="q9-viewer-close"
 						        type="button"
-						        class="font-mono text-[9px] text-neutral-600 uppercase tracking-[0.1em] transition-colors hover:text-neutral-600">
+						        class="font-mono text-[9px] text-neutral-400 uppercase tracking-[0.1em] transition-colors hover:text-neutral-400">
 							Close
 						</button>
 					</div>
@@ -274,8 +274,8 @@ const {
 					<ul class="space-y-2" data-hint-list>
 						{revealedHints.map((h) => (
 							<li class="flex gap-4" data-hint-number={h.hintNumber}>
-								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
-								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-400 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-400 leading-relaxed">{h.text}</span>
 							</li>
 						))}
 					</ul>
@@ -284,7 +284,7 @@ const {
 				<!-- Solved state -->
 				{isSolved && (
 					<div class="px-7 py-5">
-						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-400">
 							Catalogue reference confirmed. Archive record filed. This entry is now read-only.
 						</p>
 					</div>
@@ -299,15 +299,15 @@ const {
 									type="button"
 									data-hint-button
 									data-next-hint={nextHint}
-									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase transition-colors hover:text-neutral-300"
 								>
 									Request assistance note {nextHint}
-									<span class="ml-1 text-neutral-600">&mdash; halves score</span>
+									<span class="ml-1 text-neutral-400">&mdash; halves score</span>
 								</button>
 							</div>
 						)}
 						<div>
-							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
 								Submit Catalogue Reference
 							</p>
 							<form
@@ -326,7 +326,7 @@ const {
 										spellcheck="false"
 										placeholder="Catalogue reference from the suppressed entry"
 										aria-label="Catalogue reference from the suppressed Lot 47 entry"
-										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-400 transition-colors focus:border-neutral-500 focus:outline-none"
 									/>
 									<button
 										type="submit"
@@ -335,7 +335,7 @@ const {
 										Submit
 									</button>
 								</div>
-								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-400" data-result aria-live="polite"></p>
 							</form>
 						</div>
 					</div>
@@ -343,7 +343,7 @@ const {
 
 			</div>
 
-			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span>BLACKWOOD INVESTIGATIVE BUREAU &mdash; EVIDENCE ARCHIVE</span>
 				<span>FILE 71-C</span>
 			</div>

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "paper-grain",
+      "kind": "texture",
+      "slot": 4,
+      "source": "assets/textures/paper-grain.svg",
+      "derivation": "none",
+      "alt": "Paper grain texture used behind the registry deed.",
+      "rights": {
+        "holder": "generated in-repo",
+        "licence": "CC0-1.0",
+        "reference": "scripts/make-assets.mjs"
+      }
+    },
+    {
+      "id": "room-tone",
+      "kind": "audio",
+      "slot": 18,
+      "source": "assets/audio/room-tone-loop.wav",
+      "derivation": "loop",
+      "alt": "Four-second room tone loop; background bed for the voicemail slot, never played without a visible control.",
+      "rights": {
+        "holder": "generated in-repo",
+        "licence": "CC0-1.0",
+        "reference": "scripts/make-assets.mjs"
+      }
+    }
+  ]
+}

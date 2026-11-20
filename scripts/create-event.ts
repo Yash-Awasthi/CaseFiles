@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 import { getAllChallenges } from '../src/lib/challenges/registry';
 import { hashAccessCode } from '../src/lib/auth/credentials';
 import { assertReissuable, reissueSql } from '../src/lib/event/reissue';
-import { CODENAME_POOL } from '../challenges/shared/codenames';
+import { CODENAME_CAPACITY } from '../challenges/shared/codenames';
 import { MAX_EVENT_DURATION_SECONDS } from '../src/lib/event/constants';
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -57,8 +57,8 @@ function readRolls(): number[] {
 	}
 	if (rolls.some((r) => !Number.isSafeInteger(r) || r <= 0)) fail('roll numbers must be positive integers');
 	if (new Set(rolls).size !== rolls.length) fail('roll numbers must be unique');
-	// Codenames are a fixed 200-name permutation; more players would share one.
-	if (rolls.length > CODENAME_POOL.length) fail(`at most ${CODENAME_POOL.length} participants per event`);
+	// Codenames are a fixed 1,000-name permutation; more players would share one.
+	if (rolls.length > CODENAME_CAPACITY) fail(`at most ${CODENAME_CAPACITY} participants per event`);
 	return rolls;
 }
 
@@ -118,7 +118,7 @@ async function reissue(slug: string, apply: string | undefined) {
 
 	const previous = join(dir, 'access-codes.pre-reissue.csv');
 	renameSync(csvPath, previous);
-	writeFileSync(csvPath, ['roll_number,access_code', ...codes.map((c) => `${c.roll},${c.code}`)].join('\n') + '\n');
+	writeFileSync(csvPath, `${['roll_number,access_code', ...codes.map((c) => `${c.roll},${c.code}`)].join('\n')}\n`);
 	console.log(`Re-issued ${codes.length} codes for ${slug} (state ${state}). Previous list: ${previous}. Guarded SQL: ${sqlPath}.`);
 
 	if (apply) {
@@ -159,8 +159,8 @@ async function main() {
 	for (const { metadata: m } of getAllChallenges()) {
 		lines.push(`INSERT INTO challenges (event_id, slot, tier, base_points, attribution_enabled, prerequisites, created_at) VALUES (${eventId}, ${m.slot}, ${sql(m.tier)}, ${m.basePoints}, ${m.attributionEnabled ? 1 : 0}, NULL, unixepoch());`);
 	}
-	writeFileSync(join(dir, 'setup.sql'), lines.join('\n') + '\n');
-	writeFileSync(join(dir, 'access-codes.csv'), ['roll_number,access_code', ...codes.map((c) => `${c.roll},${c.code}`)].join('\n') + '\n');
+	writeFileSync(join(dir, 'setup.sql'), `${lines.join('\n')}\n`);
+	writeFileSync(join(dir, 'access-codes.csv'), `${['roll_number,access_code', ...codes.map((c) => `${c.roll},${c.code}`)].join('\n')}\n`);
 	console.log(`Wrote ${dir}/setup.sql and ${dir}/access-codes.csv (${codes.length} participants, ${getAllChallenges().length} challenges).`);
 
 	if (apply) {

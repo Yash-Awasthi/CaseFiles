@@ -1,20 +1,19 @@
 {
   "note": "Biome lint diagnostics allowed today. --check fails on any increase; --update may only lower these numbers.",
-  "generatedAt": "2026-11-24T08:42:34.294Z",
-  "files": 279,
+  "generatedAt": "2026-11-24T21:43:50.110Z",
+  "files": 422,
   "severity": {
     "error": 0,
-    "warning": 181,
-    "info": 14
+    "warning": 179,
+    "info": 3
   },
   "rules": {
     "lint/complexity/noCommaOperator": 2,
     "lint/complexity/useMathMinMax": 2,
     "lint/complexity/useOptionalChain": 2,
     "lint/correctness/useParseIntRadix": 3,
-    "lint/style/noNonNullAssertion": 145,
+    "lint/style/noNonNullAssertion": 143,
     "lint/style/useConst": 1,
-    "lint/style/useTemplate": 11,
     "lint/suspicious/noExplicitAny": 28,
     "lint/suspicious/useBiomeIgnoreFolder": 1
   }

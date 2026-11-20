@@ -44,11 +44,11 @@ export function reissueSql(slug: string, codes: { roll: number; hash: string }[]
 		(c) =>
 			`UPDATE participants SET access_code_hash = ${q(c.hash)} WHERE event_id = ${eventId} AND roll_number = ${c.roll} AND (SELECT state FROM events WHERE slug = ${q(slug)}) IN ('READY');`,
 	);
-	return [
+	return `${[
 		`-- Re-issued access codes for ${q(slug)}: ${codes.length} participant(s).`,
 		`-- Each UPDATE is a no-op unless the event is still READY.`,
 		...updates,
 		`-- Verification: every code must now be present, and none should remain NULL.`,
 		`SELECT COUNT(*) AS total, SUM(CASE WHEN access_code_hash IS NULL THEN 1 ELSE 0 END) AS no_code FROM participants WHERE event_id = ${eventId};`,
-	].join('\n') + '\n';
+	].join('\n')}\n`;
 }

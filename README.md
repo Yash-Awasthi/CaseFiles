@@ -42,8 +42,22 @@ Every tier is cursor-based, so a client that misses a frame recovers it from D1 
 
 - `PHASE13-story/ctf-story-bible.md`: the story, characters, and puzzle design
 - `CHALLENGE-AUDIT.md`: how each challenge plays and how it was verified
-- `plan.md`: the consolidated plan — phases, tasks, proof commands
+- `plan.md`: what is left — the nine items that need a person, a budget or a recording booth
 - `CONTRIBUTING.md`: how to contribute
+- `docs/ONBOARDING.md`: Windows faults, the one-command check, the optional task runner
+- `docs/RUNBOOK-EVENT.md`: running the event live — pre-flight, start, monitor, wrap, incidents
+- `docs/RUNBOOK.md`: backups and restore — Time Travel, versioned JSON dump, verified restore
+- `docs/INCIDENT-LIVE-EVENT.md`: what to do when a secret leaks mid-event, per secret
+- `docs/OPERATIONS.md`: changing the event safely — slots, hints, secrets, scoring (forbidden)
+- `docs/THREAT-MODEL.md`: actors, assets, controls, rate-limit matrix, and the gaps
+- `docs/PENTEST-SELF.md`: the five pentest targets as build-time assertions, and what the external test still covers
+- `docs/PRIVACY.md`: what is stored, why, retention (90 days) and erasure
+- `docs/COST.md`: the per-event cost formula and the 80% budget alert
+- `docs/CALIBRATION.md`: median solve time per slot, the tier bands and `pnpm calibrate`
+- `docs/ACCESSIBILITY.md`: WCAG 2.2 AA decisions and how they are tested
+- `docs/ACCESSIBILITY-PER-SLOT.md`: generated audit — how each of the 30 slots is reached without sight
+- `docs/ASSET-RIGHTS.md`: the source-asset pipeline, the rights table, and what still needs a licence
+- `docs/ANSWER-MODEL.md`: answer derivation, attribution, what is deliberately not personalised
 
 ## Requirements
 
@@ -66,7 +80,9 @@ roster the password is the roll number itself. To play:
    `.dev.vars`, and press **Start**.
 2. Open `http://localhost:4321/`, pick the event, and log in as `25115000` / `25115000`.
 
-On Windows, stop `pnpm dev` before `pnpm db:reset:local`; the running server holds the database files.
+On Windows, stop `pnpm dev` before `pnpm db:reset:local`; the reset refuses while the server is
+running and tells you which port to stop (`docs/ONBOARDING.md` has the file-lock and long-path
+notes).
 
 ## Create a real event
 
@@ -128,10 +144,14 @@ Players never see standings; the leaderboard is public only after results are pu
 ## Tests
 
 ```bash
+pnpm verify        # generate-types → typecheck → astro check → test → build
 pnpm test          # Vitest: engine, crypto, scoring, auth, and per-challenge solvability
 pnpm test:e2e      # Playwright against pnpm dev
 pnpm exec tsc --noEmit
 ```
+
+`just` users can run the same commands as `just verify`, `just dev`, `just reset`,
+`just test`, `just e2e`, `just rehearse` (see `justfile`).
 
 ## Layout
 

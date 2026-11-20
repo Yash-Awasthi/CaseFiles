@@ -17,7 +17,7 @@
 import { oneOf } from '../../src/lib/challenges/validators';
 import { ALPHABETS } from '../../src/lib/crypto/constants';
 import type { ChallengeModule, GeneratedChallenge } from '../../src/lib/challenges/types';
-import { RATE, keyTone, morse, noise, wav } from '../shared/audio';
+import { RATE, keyTone, morse, noise, seedOf, wav } from '../shared/audio';
 
 interface Public {
 	prompt: string;
@@ -36,7 +36,7 @@ export function buildVoicemail(p: Q18Private): Uint8Array<ArrayBuffer> {
 	const lead = 1.5;
 	const seconds = Math.ceil(lead * 2 + msg.units * unit);
 	const buf = new Float32Array(seconds * RATE);
-	const rnd = noise();
+	const rnd = noise(seedOf(p.answer));
 	for (let i = 0; i < buf.length; i++) buf[i] = 0.08 * rnd();
 	const doctrine = morse(CARRIER);
 	for (let t = 0.3; t + doctrine.units * 0.1 < seconds; t += doctrine.units * 0.1) keyTone(buf, doctrine.on, 0.1, t, 440, 0.05);
@@ -111,6 +111,8 @@ const challenge: ChallengeModule<Public, Q18Private> = {
 		const a = instance.privateData.answer;
 		return oneOf(normalizedAnswer.replace(/\s+/g, ' '), [a, a.replace(/\s+/g, '')]);
 	},
+
+	artifactNames: ['voicemail.wav'],
 
 	artifact(instance, name) {
 		if (name !== 'voicemail.wav') return null;

@@ -124,6 +124,49 @@ read and the per-participant seed derivation. The derivation is the expensive pa
 and is memoised per (event, roll, slot) in the isolate — see
 `src/lib/challenges/instance-cache.ts` and the Q26 section above.
 
+## Evidence artefacts (m3.4)
+
+Every evidence file is a pure function of (event, secret version, roster, roll,
+slot, name), which `tests/unit/artefact-determinism.test.ts` proves by rendering all
+415 files in this process and again in two separate child processes and comparing
+SHA-256 per file. That test found real nondeterminism on its first run: Q18, Q23
+and Q25 seeded their hiss and grain from `crypto.getRandomValues`, so two isolates
+produced different bytes for the same player. They now use `seedOf(answer)` and a
+xorshift32 generator (`challenges/shared/audio.ts`), and the four digests match.
+
+Because the bytes are immutable, large artefacts are stored in R2 and served
+without rebuilding (`src/lib/challenges/artifact-cache.ts`). The key carries the
+roster digest, so an attribution edit cannot hit an object built before the edit.
+Only files ≥ 4 KiB are cached — below that a round trip costs more than the build.
+The bucket is optional: with no `ARTIFACTS` binding (a preview environment, a unit
+test) the route generates as before.
+
+Generation cost, all 415 files, one process (`pnpm tsx scripts/artefact-digest.ts --measure`):
+
+| | |
+|---|---|
+| Total bytes | 1,278.7 KiB |
+| Largest artefact | Q23 WAV, 703.2 KiB |
+| Peak RSS growth for the sweep | < 1 MiB (reported 0 at MiB resolution) |
+| Largest transient heap delta | Q25 PNG, 1.77 MiB |
+| Slowest builder | Q25 PNG, 60.9 ms; Q23 WAV, 13.1 ms; Q18 WAV, 7.3 ms |
+
+The bound a builder must not cross is 2 MiB per artefact, asserted for every file
+in the determinism test: an artefact that grows into the megabytes is a memory and
+egress problem at 195 players and junk in the cache. The transient heap delta is
+the uncollected buffer of one render, not a leak — the sweep's peak RSS does not
+grow with the number of files.
+
+**Creating the bucket.** Local `wrangler dev` creates it on first use. For a
+deployment:
+
+```bash
+pnpm exec wrangler r2 bucket create case-files-artifacts
+```
+
+If the bucket is missing in production the route still serves correct bytes (it
+generates every time); the cache is a cost decision, never a correctness one.
+
 ## Reproducing
 
 ```bash

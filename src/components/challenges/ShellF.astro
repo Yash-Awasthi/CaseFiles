@@ -55,22 +55,22 @@ const {
 				{/* Q29 — Blackwood evidence terminal with TC masthead */}
 				{!isQ30 && (
 					<div class="border-b border-neutral-800 px-6 py-5">
-						<p class="font-mono text-[9px] tracking-[0.4em] text-neutral-500 uppercase mb-2">
+						<p class="font-mono text-[9px] tracking-[0.4em] text-neutral-400 uppercase mb-2">
 							{'━'.repeat(36)}
 						</p>
 						<p class="font-mono text-sm font-semibold tracking-[0.35em] text-neutral-300 uppercase">{isSolved ? 'The Continuity' : qm.systemLabel}</p>
-						<p class="font-mono text-[9px] tracking-[0.4em] text-neutral-500 uppercase mt-2">
+						<p class="font-mono text-[9px] tracking-[0.4em] text-neutral-400 uppercase mt-2">
 							{'━'.repeat(36)}
 						</p>
-						<p class="mt-3 font-mono text-[10px] tracking-[0.12em] text-neutral-500">{qm.sourceRef}</p>
+						<p class="mt-3 font-mono text-[10px] tracking-[0.12em] text-neutral-400">{qm.sourceRef}</p>
 					</div>
 				)}
 
 				{/* Q30 — The system has taken over: minimal case reference only */}
 				{isQ30 && (
 					<div class="border-b border-neutral-700/60 px-6 py-3 flex items-center justify-between">
-						<span class="font-mono text-[9px] tracking-[0.25em] text-neutral-500">FINAL RECORD — CYCLE 6</span>
-						<span class="font-mono text-[9px] tracking-[0.25em] text-neutral-500">CASE 71-C</span>
+						<span class="font-mono text-[9px] tracking-[0.25em] text-neutral-400">FINAL RECORD — CYCLE 6</span>
+						<span class="font-mono text-[9px] tracking-[0.25em] text-neutral-400">CASE 71-C</span>
 					</div>
 				)}
 
@@ -78,10 +78,10 @@ const {
 				<div class="flex items-center justify-between border-b border-neutral-800 bg-neutral-950/80 px-6 py-3">
 					<div class="flex items-center gap-3">
 						<span class={`rounded border px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] ${ts.badge}`}>{view.tier.toUpperCase()}</span>
-						<span class="font-mono text-[10px] text-neutral-500">{view.basePoints} PTS</span>
+						<span class="font-mono text-[10px] text-neutral-400">{view.basePoints} PTS</span>
 					</div>
 					<div class="text-right">
-						<p class="font-mono text-[9px] tracking-[0.25em] text-neutral-500">CHALLENGE {slotLabel} / 30</p>
+						<p class="font-mono text-[9px] tracking-[0.25em] text-neutral-400">CHALLENGE {slotLabel} / 30</p>
 						<p class="font-mono text-xs font-medium text-neutral-400">{view.title}</p>
 					</div>
 				</div>
@@ -89,7 +89,7 @@ const {
 				<!-- Terminal output -->
 				<div class={isQ30 ? 'px-6 pt-6 pb-5' : 'px-6 py-5'}>
 					{!isQ30 && (
-						<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-500 uppercase">{qm.promptLabel}</p>
+						<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-400 uppercase">{qm.promptLabel}</p>
 					)}
 					<div class={`rounded border bg-black ${isQ30 ? 'border-neutral-700/60 px-6 py-6' : 'border-neutral-800 px-5 py-5'}`}>
 						<pre class={`whitespace-pre-wrap font-mono leading-relaxed ${isQ30 ? 'text-[13px] text-neutral-100' : 'text-[12px] text-neutral-200'}`}>{cp.prompt}</pre>
@@ -101,8 +101,8 @@ const {
 						<form id="q29-terminal" class="mx-6 mb-5 rounded border border-neutral-800 bg-black px-4 py-3">
 							<pre id="q29-output" class="mb-2 whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-emerald-400/90"></pre>
 							<div class="flex items-center gap-2 font-mono text-[12px] text-neutral-300">
-								<span class="text-neutral-600">&gt;</span>
-								<input id="q29-command" autocomplete="off" spellcheck="false" placeholder="VERIFY ..." aria-label="Terminal command" class="flex-1 bg-transparent placeholder-neutral-600 focus:outline-none" />
+								<span class="text-neutral-400">&gt;</span>
+								<input id="q29-command" autocomplete="off" spellcheck="false" placeholder="VERIFY ..." aria-label="Terminal command" class="flex-1 bg-transparent placeholder-neutral-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-neutral-500" />
 							</div>
 						</form>
 					)}
@@ -110,20 +110,20 @@ const {
 				<!-- Solved banner -->
 				{isSolved && (
 					<div class={`mx-6 mb-4 rounded border px-4 py-3 ${isQ30 ? 'border-neutral-600/50 bg-neutral-900/60' : 'border-neutral-800/50 bg-neutral-950/80'}`}>
-						<p class={`font-mono text-[10px] ${isQ30 ? 'text-neutral-400' : 'text-neutral-500'}`}>{qm.solvedMsg}</p>
+						<p class={`font-mono text-[10px] ${isQ30 ? 'text-neutral-400' : 'text-neutral-400'}`}>{qm.solvedMsg}</p>
 					</div>
 				)}
 
 				<!-- Hints -->
 				<div data-hints class={`border-t border-neutral-800 px-6 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}>
-					<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-500 uppercase">
+					<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-400 uppercase">
 						{isQ30 ? 'Case Notes' : 'Terminal Notes'}
 					</p>
 					<ul class="space-y-2" data-hint-list>
 						{revealedHints.map((h) => (
 							<li class="flex gap-3 rounded border border-neutral-800 bg-black/40 px-4 py-2.5" data-hint-number={h.hintNumber}>
-								<span class="shrink-0 font-mono text-[9px] text-neutral-500 uppercase pt-0.5">N{h.hintNumber}</span>
-								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+								<span class="shrink-0 font-mono text-[9px] text-neutral-400 uppercase pt-0.5">N{h.hintNumber}</span>
+								<span class="text-xs text-neutral-400 leading-relaxed">{h.text}</span>
 							</li>
 						))}
 					</ul>
@@ -134,15 +134,15 @@ const {
 					<div class="border-t border-neutral-800 px-6 py-5 space-y-4">
 						{nextHint <= MAX_HINTS && (
 							<button type="button" data-hint-button data-next-hint={nextHint}
-								class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500">
-								Request {isQ30 ? 'case note' : 'terminal note'} {nextHint}<span class="ml-1 text-neutral-600">— halves score</span>
+								class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase transition-colors hover:text-neutral-300">
+								Request {isQ30 ? 'case note' : 'terminal note'} {nextHint}<span class="ml-1 text-neutral-400">— halves score</span>
 							</button>
 						)}
 						<div>
-							<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-500 uppercase">
+							<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-400 uppercase">
 								{isQ30 ? 'Response' : 'Terminal Input'}
 							</p>
-							<form data-submit-form
+							<form data-submit-form method="post" action="/api/submit?format=html"
 								data-msg-verifying={qm.msgVerifying}
 								data-msg-correct={qm.msgCorrect}
 								data-msg-incorrect={qm.msgIncorrect}
@@ -151,23 +151,24 @@ const {
 								data-msg-error="System error. Please try again."
 								data-btn-loading="Processing…"
 							>
+								<input type="hidden" name="slot" value={view.slot} />
 								<div class="flex gap-2">
 									<input type="text" name="answer" autocomplete="off" spellcheck="false"
 										placeholder={qm.placeholder} aria-label={qm.placeholder}
-										class={`flex-1 rounded border bg-black px-3 py-2 font-mono text-sm placeholder-neutral-600 transition-colors focus:outline-none ${isQ30 ? 'border-neutral-600 text-neutral-100 focus:border-neutral-400' : 'border-neutral-700 text-neutral-200 focus:border-neutral-600'}`}/>
+										class={`flex-1 rounded border bg-black px-3 py-2 font-mono text-sm placeholder-neutral-400 transition-colors focus:outline-none ${isQ30 ? 'border-neutral-600 text-neutral-100 focus:border-neutral-400' : 'border-neutral-700 text-neutral-200 focus:border-neutral-600'}`}/>
 									<button type="submit"
 										class={`rounded border px-4 py-2 font-mono text-[10px] tracking-[0.15em] uppercase transition-colors ${isQ30 ? 'border-neutral-500 bg-neutral-800 text-neutral-300 hover:border-neutral-300 hover:bg-neutral-700 hover:text-neutral-100' : 'border-neutral-700 bg-neutral-900 text-neutral-400 hover:border-neutral-600 hover:bg-neutral-800 hover:text-neutral-200'}`}>
 										{isQ30 ? 'Submit' : 'Enter'}
 									</button>
 								</div>
-								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-400" data-result aria-live="polite"></p>
 							</form>
 						</div>
 					</div>
 				)}
 
 			</div>
-			<div class="mt-5 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+			<div class="mt-5 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span>{isQ30 || isSolved ? 'THE CONTINUITY' : 'BLACKWOOD — EVIDENCE CORRELATION'}</span>
 				<span>FILE 71-C</span>
 			</div>

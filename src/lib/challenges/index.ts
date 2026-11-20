@@ -24,6 +24,7 @@ export {
 
 export {
 	getChallengeAccessStatus,
+	getChallengeAccessStatusFor,
 	canAccessChallenge,
 	assertChallengeAccess,
 	isValidSlot,

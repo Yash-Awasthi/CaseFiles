@@ -10,8 +10,8 @@
   --border: #3d3f58;
   --border-strong: #4d4f68;
   --text-primary: #e8e9ed;
-  --text-muted: #888a9e;
-  --text-dim: #5d5f72;
+  --text-muted: #9a9cb0;
+  --text-dim: #8f91a6;
   --accent: #7acc5a;
   --accent-dim: rgba(122, 204, 90, 0.12);
   --accent-soft: #2a3328;
@@ -126,6 +126,52 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── Touch targets ───────────────────────────────────────────────────── */
+/*
+ * The event is played on a phone, often one-handed and while standing. A 38px
+ * control is a miss waiting to happen, so every text field, select and button
+ * gets a 44px floor. Padding stays as designed — this only raises the box, which
+ * keeps the visual rhythm and fixes the thumb. WCAG 2.2 AA asks for 24×24; 44 is
+ * the number that survives a moving train.
+ */
+button,
+select,
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="search"],
+textarea {
+  min-height: 44px;
+}
+
+/*
+ * Chrome links (back, next, section nav) are controls too: they sit at the edge of
+ * the screen, which is exactly where a thumb overshoots. Prose links are left
+ * alone — a 44px box around a word inside a sentence is worse, and WCAG exempts
+ * them for the same reason.
+ */
+header a,
+nav a,
+footer a,
+[data-tap] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/*
+ * A link that already carries a border (`rounded`/`inline-flex`) is a button in
+ * everything but markup — a filter chip, a reveal, a next-slot pill. Give it the
+ * same floor without changing its display, so layout is untouched.
+ */
+a[class*="rounded"],
+a[class*="inline-flex"] {
+  min-height: 44px;
+  min-width: 44px;
 }
 
 /* ── Atmosphere: film grain and vignette over every page ─────────────── */

@@ -13,9 +13,9 @@ const href = (name: string) => `/${slug}/evidence/${slot}/${name}`;
 		<figure class="rounded border border-neutral-800 bg-neutral-950 p-3">
 			{f.kind === 'image' && <img src={href(f.name)} alt={f.label} loading="lazy" class="w-full rounded" />}
 			{f.kind === 'audio' && <audio controls preload="none" src={href(f.name)} class="w-full"></audio>}
-			<figcaption class="mt-2 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+			<figcaption class="mt-2 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span>{f.label}</span>
-				<a href={href(f.name)} download={f.name} class="text-neutral-500 hover:text-neutral-300">↓ {f.name}</a>
+				<a href={href(f.name)} download={f.name} class="text-neutral-400 hover:text-neutral-300">↓ {f.name}</a>
 			</figcaption>
 		</figure>
 	))}

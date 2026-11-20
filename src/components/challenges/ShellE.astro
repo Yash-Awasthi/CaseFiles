@@ -53,13 +53,13 @@ const {
 					<div class="flex items-start justify-between gap-4">
 						<div>
 							<p class="font-mono text-[10px] font-semibold tracking-[0.25em] text-neutral-200 uppercase">{qm.systemLabel}</p>
-							<p class="mt-0.5 font-mono text-[10px] tracking-[0.12em] text-neutral-600">
+							<p class="mt-0.5 font-mono text-[10px] tracking-[0.12em] text-neutral-400">
 								{qm.sourceRef}&nbsp;&middot;&nbsp;INV-{roll}
 							</p>
 						</div>
 						<div class="text-right shrink-0">
 							<span class={`rounded border px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] ${ts.badge}`}>{view.tier.toUpperCase()}</span>
-							<p class="mt-1 font-mono text-[9px] tracking-[0.25em] text-neutral-500">{view.basePoints} PTS · CHALLENGE {slotLabel}</p>
+							<p class="mt-1 font-mono text-[9px] tracking-[0.25em] text-neutral-400">{view.basePoints} PTS · CHALLENGE {slotLabel}</p>
 						</div>
 					</div>
 				</div>
@@ -67,15 +67,15 @@ const {
 				<!-- Access status bar -->
 				<div class="border-b border-neutral-800 bg-neutral-950/40 px-6 py-2.5">
 					<div class="flex items-center gap-5 font-mono text-[10px]">
-						<span class="text-neutral-500">ACCESS</span>
-						<span class="text-neutral-600">CASE 71-C INVESTIGATOR</span>
-						<span class="ml-auto text-neutral-500">SESSION {cp.token}</span>
+						<span class="text-neutral-400">ACCESS</span>
+						<span class="text-neutral-400">CASE 71-C INVESTIGATOR</span>
+						<span class="ml-auto text-neutral-400">SESSION {cp.token}</span>
 					</div>
 				</div>
 
 				<!-- Database output block -->
 				<div class="px-6 py-5">
-					<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-500 uppercase">{qm.promptLabel}</p>
+					<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-400 uppercase">{qm.promptLabel}</p>
 					<div class="rounded border border-neutral-800 bg-neutral-950 px-5 py-5">
 						<pre class="whitespace-pre-wrap font-mono text-[11.5px] leading-relaxed text-neutral-300">{cp.prompt}</pre>
 					</div>
@@ -84,14 +84,14 @@ const {
 				<!-- Q28: the Ledger grid, checked by /{event}/ledger (count of reconciled rows only) -->
 				{isQ28 && q28 && (
 					<form id="q28-ledger" class="px-6 pb-5">
-						<label class="mb-3 flex items-center gap-3 font-mono text-[10px] tracking-[0.15em] text-neutral-500 uppercase">
+						<label class="mb-3 flex items-center gap-3 font-mono text-[10px] tracking-[0.15em] text-neutral-400 uppercase">
 							Open at folio
 							<input id="q28-folio" inputmode="numeric" autocomplete="off" spellcheck="false" class="w-24 rounded border border-neutral-700 bg-black px-2 py-1 text-neutral-200 focus:border-neutral-400 focus:outline-none" />
 						</label>
 						<div class="overflow-x-auto rounded border border-neutral-800">
 							<table class="w-full min-w-[46rem] font-mono text-[10.5px]">
 								<thead>
-									<tr class="border-b border-neutral-800 bg-neutral-950 text-left text-[9px] tracking-[0.15em] text-neutral-600">
+									<tr class="border-b border-neutral-800 bg-neutral-950 text-left text-[9px] tracking-[0.15em] text-neutral-400">
 										<th class="px-2 py-2">CYCLE</th>
 										{['COLLECTOR', 'SUBJECT', 'INVESTIGATOR', 'WITNESS', 'SUCCESSOR'].map((r) => <th class="px-2 py-2">{r}</th>)}
 									</tr>
@@ -99,12 +99,12 @@ const {
 								<tbody>
 									{q28.rows.map((row, i) => (
 										<tr class="border-b border-neutral-800/60" data-row={i}>
-											<td class="px-2 py-1.5 whitespace-nowrap text-neutral-500">{row.cycle} <span class="text-neutral-500">{row.years}</span></td>
+											<td class="px-2 py-1.5 whitespace-nowrap text-neutral-400">{row.cycle} <span class="text-neutral-400">{row.years}</span></td>
 											{row.cells.map((c) => (
 												<td class="px-1 py-1">
 													{'blank' in c
-														? <input data-cell={c.blank} autocomplete="off" spellcheck="false" class="w-full rounded border border-neutral-800 bg-black px-1.5 py-1 text-neutral-200 focus:border-neutral-500 focus:outline-none" />
-														: <span class="text-neutral-600">{c.text}</span>}
+														? <input data-cell={c.blank} aria-label={`Ledger entry ${c.blank}`} autocomplete="off" spellcheck="false" class="w-full rounded border border-neutral-800 bg-black px-1.5 py-1 text-neutral-200 focus:border-neutral-500 focus:outline-none" />
+														: <span class="text-neutral-400">{c.text}</span>}
 												</td>
 											))}
 										</tr>
@@ -115,7 +115,7 @@ const {
 						</div>
 						<div class="mt-3 flex items-center gap-3">
 							<button type="submit" class="rounded border border-neutral-700 bg-neutral-900 px-3 py-1.5 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase hover:text-neutral-100">Commit to Ledger</button>
-							<p id="q28-status" class="font-mono text-[10px] text-neutral-600" aria-live="polite"></p>
+							<p id="q28-status" class="font-mono text-[10px] text-neutral-400" aria-live="polite"></p>
 						</div>
 					</form>
 				)}
@@ -123,18 +123,18 @@ const {
 				<!-- Solved banner -->
 				{isSolved && (
 					<div class="mx-6 mb-4 rounded border border-neutral-800/50 bg-neutral-950/50 px-4 py-2.5">
-						<p class="font-mono text-[10px] text-neutral-600">{qm.solvedMsg}</p>
+						<p class="font-mono text-[10px] text-neutral-400">{qm.solvedMsg}</p>
 					</div>
 				)}
 
 				<!-- Hints -->
 				<div data-hints class={`border-t border-neutral-800 px-6 py-4${revealedHints.length === 0 ? ' hidden' : ''}`}>
-					<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-500 uppercase">Research Notes</p>
+					<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-400 uppercase">Research Notes</p>
 					<ul class="space-y-2" data-hint-list>
 						{revealedHints.map((h) => (
 							<li class="flex gap-3 rounded border border-neutral-800 bg-neutral-950/60 px-4 py-2.5" data-hint-number={h.hintNumber}>
-								<span class="shrink-0 font-mono text-[9px] text-neutral-500 uppercase pt-0.5">N{h.hintNumber}</span>
-								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+								<span class="shrink-0 font-mono text-[9px] text-neutral-400 uppercase pt-0.5">N{h.hintNumber}</span>
+								<span class="text-xs text-neutral-400 leading-relaxed">{h.text}</span>
 							</li>
 						))}
 					</ul>
@@ -145,12 +145,12 @@ const {
 					<div class="border-t border-neutral-800 px-6 py-5 space-y-4">
 						{nextHint <= MAX_HINTS && (
 							<button type="button" data-hint-button data-next-hint={nextHint}
-								class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500">
-								Request research note {nextHint}<span class="ml-1 text-neutral-600">— halves score</span>
+								class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase transition-colors hover:text-neutral-300">
+								Request research note {nextHint}<span class="ml-1 text-neutral-400">— halves score</span>
 							</button>
 						)}
 						<div>
-							<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-500 uppercase">Submit Ledger Query</p>
+							<p class="mb-2 font-mono text-[9px] tracking-[0.2em] text-neutral-400 uppercase">Submit Ledger Query</p>
 							<form data-submit-form
 								data-msg-verifying={qm.msgVerifying}
 								data-msg-correct={qm.msgCorrect}
@@ -161,18 +161,18 @@ const {
 								<div class="flex gap-2">
 									<input type="text" name="answer" autocomplete="off" spellcheck="false"
 										placeholder={qm.placeholder} aria-label={qm.placeholder}
-										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"/>
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-400 transition-colors focus:border-neutral-500 focus:outline-none"/>
 									<button type="submit"
 										class="rounded border border-neutral-700 bg-neutral-800 px-4 py-2 font-mono text-[10px] tracking-[0.15em] text-neutral-300 uppercase transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100">Query</button>
 								</div>
-								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-400" data-result aria-live="polite"></p>
 							</form>
 						</div>
 					</div>
 				)}
 
 			</div>
-			<div class="mt-5 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+			<div class="mt-5 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span>THE LEDGER — HISTORICAL RECORDS DATABASE</span>
 				<span>FILE 71-C</span>
 			</div>

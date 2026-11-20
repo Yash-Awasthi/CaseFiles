@@ -50,38 +50,38 @@ const {
 					<p class="font-mono text-xs font-medium tracking-[0.3em] text-neutral-300 uppercase">
 						Blackwood Investigative Bureau
 					</p>
-					<p class="mt-1 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+					<p class="mt-1 font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
 						Case Management Division &nbsp;·&nbsp; Internal System
 					</p>
 				</div>
 
 				<!-- Memo header -->
 				<div class="border-b border-neutral-800 px-7 py-6">
-					<p class="mb-5 font-mono text-[10px] tracking-[0.3em] text-neutral-600 uppercase">
+					<p class="mb-5 font-mono text-[10px] tracking-[0.3em] text-neutral-400 uppercase">
 						Internal Memorandum
 					</p>
 
 					<dl class="grid grid-cols-[4.5rem_1fr] gap-x-5 gap-y-2">
-						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Date</dt>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase self-start pt-px">Date</dt>
 						<dd class="font-mono text-xs text-neutral-400">{q1.issuedOn}</dd>
-						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Case</dt>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase self-start pt-px">Case</dt>
 						<dd class="font-mono text-xs text-neutral-400">71-C &nbsp;—&nbsp; COLD CASE REASSIGNMENT</dd>
-						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Session</dt>
-						<dd class="font-mono text-[11px] tracking-[0.18em] text-neutral-600">{q1.sessionToken}</dd>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase self-start pt-px">Session</dt>
+						<dd class="font-mono text-[11px] tracking-[0.18em] text-neutral-400">{q1.sessionToken}</dd>
 					</dl>
 
 					<div class="my-5 border-t border-neutral-800/60"></div>
 
 					<dl class="grid grid-cols-[4.5rem_1fr] gap-x-5 gap-y-2">
-						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">To</dt>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase self-start pt-px">To</dt>
 						<dd>
 							<p class="font-mono text-sm font-semibold tracking-[0.12em] text-neutral-100">{q1.designation}</p>
-							<p class="mt-0.5 font-mono text-[10px] text-neutral-600">Investigator &nbsp;/&nbsp; Roll {q1.rollNumber}</p>
+							<p class="mt-0.5 font-mono text-[10px] text-neutral-400">Investigator &nbsp;/&nbsp; Roll {q1.rollNumber}</p>
 						</dd>
-						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">From</dt>
-						<dd class="font-mono text-xs text-neutral-500">Case Management Division</dd>
-						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-600 uppercase self-start pt-px">Re</dt>
-						<dd class="font-mono text-xs text-neutral-500">Mira Castellan &nbsp;—&nbsp; Missing Persons (Cold Case)</dd>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase self-start pt-px">From</dt>
+						<dd class="font-mono text-xs text-neutral-400">Case Management Division</dd>
+						<dt class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase self-start pt-px">Re</dt>
+						<dd class="font-mono text-xs text-neutral-400">Mira Castellan &nbsp;—&nbsp; Missing Persons (Cold Case)</dd>
 					</dl>
 				</div>
 
@@ -116,16 +116,16 @@ const {
 
 				<!-- Subject record -->
 				<div class="border-b border-neutral-800 bg-neutral-950/50 px-7 py-5">
-					<p class="mb-3 font-mono text-[10px] tracking-[0.25em] text-neutral-600 uppercase">Subject Record</p>
+					<p class="mb-3 font-mono text-[10px] tracking-[0.25em] text-neutral-400 uppercase">Subject Record</p>
 					<dl class="grid grid-cols-[8rem_1fr] gap-x-5 gap-y-1.5">
-						<dt class="font-mono text-[10px] text-neutral-500">Name</dt>
+						<dt class="font-mono text-[10px] text-neutral-400">Name</dt>
 						<dd class="font-mono text-xs text-neutral-300">{q1.subjectName}</dd>
-						<dt class="font-mono text-[10px] text-neutral-500">Last known</dt>
-						<dd class="font-mono text-xs text-neutral-500">{q1.subjectLastSeen}</dd>
-						<dt class="font-mono text-[10px] text-neutral-500">Status</dt>
-						<dd class="font-mono text-xs text-neutral-600">{q1.subjectStatus}</dd>
-						<dt class="font-mono text-[10px] text-neutral-500">File</dt>
-						<dd class="font-mono text-[10px] text-neutral-500">71-C &nbsp;/&nbsp; BLACKWOOD INVESTIGATIVE BUREAU</dd>
+						<dt class="font-mono text-[10px] text-neutral-400">Last known</dt>
+						<dd class="font-mono text-xs text-neutral-400">{q1.subjectLastSeen}</dd>
+						<dt class="font-mono text-[10px] text-neutral-400">Status</dt>
+						<dd class="font-mono text-xs text-neutral-400">{q1.subjectStatus}</dd>
+						<dt class="font-mono text-[10px] text-neutral-400">File</dt>
+						<dd class="font-mono text-[10px] text-neutral-400">71-C &nbsp;/&nbsp; BLACKWOOD INVESTIGATIVE BUREAU</dd>
 					</dl>
 				</div>
 
@@ -137,8 +137,8 @@ const {
 					<ul class="space-y-2" data-hint-list>
 						{revealedHints.map((h) => (
 							<li class="flex gap-4" data-hint-number={h.hintNumber}>
-								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
-								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-400 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-400 leading-relaxed">{h.text}</span>
 							</li>
 						))}
 					</ul>
@@ -147,7 +147,7 @@ const {
 				<!-- Solved state -->
 				{isSolved && (
 					<div class="px-7 py-5">
-						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-400">
 							Designation confirmed. Casebook access granted. This assignment record is now read-only.
 						</p>
 					</div>
@@ -162,25 +162,28 @@ const {
 									type="button"
 									data-hint-button
 									data-next-hint={nextHint}
-									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase transition-colors hover:text-neutral-300"
 								>
 									Request assistance note {nextHint}
-									<span class="ml-1 text-neutral-600">— halves score</span>
+									<span class="ml-1 text-neutral-400">— halves score</span>
 								</button>
 							</div>
 						)}
 						<div>
-							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
 								Confirm Designation to Accept Assignment
 							</p>
 							<form
 								data-submit-form
+								method="post"
+								action="/api/submit?format=html"
 								data-msg-verifying="Verifying with the bureau…"
 								data-msg-correct="Designation confirmed. Casebook access granted."
 								data-msg-incorrect="Designation not recognised. Check the memo header and try again."
 								data-msg-error="System error. Please try again."
 								data-btn-loading="Confirming…"
 							>
+								<input type="hidden" name="slot" value={view.slot} />
 								<div class="flex gap-2">
 									<input
 										type="text"
@@ -189,7 +192,7 @@ const {
 										spellcheck="false"
 										placeholder="Your designation"
 										aria-label="Investigator designation"
-										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-400 transition-colors focus:border-neutral-500 focus:outline-none"
 									/>
 									<button
 										type="submit"
@@ -198,7 +201,7 @@ const {
 										Confirm
 									</button>
 								</div>
-								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-400" data-result aria-live="polite"></p>
 							</form>
 						</div>
 					</div>
@@ -206,7 +209,7 @@ const {
 
 			</div>
 
-			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span>BLACKWOOD INVESTIGATIVE BUREAU — INTERNAL</span>
 				<span>FILE 71-C</span>
 			</div>

@@ -1,0 +1,1 @@
+ALTER TABLE `login_rate_limit` ADD `blocked_count` integer DEFAULT 0 NOT NULL;

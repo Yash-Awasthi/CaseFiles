@@ -28,7 +28,7 @@ export const prerender = true;
 			<ul class="flex flex-col gap-1 text-sm text-amber-300" data-hints></ul>
 			<button data-hint class="self-start rounded border border-amber-500/40 px-3 py-1 text-xs text-amber-300">Reveal a hint</button>
 			<form class="flex flex-col gap-2" data-form>
-				<input name="answer" autocomplete="off" placeholder="Your answer" class="rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm" />
+				<input name="answer" aria-label="Answer" autocomplete="off" placeholder="Your answer" class="rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm" />
 				<button class="rounded bg-emerald-500 px-4 py-2 text-sm font-semibold text-neutral-950">Submit</button>
 				<p class="min-h-[1.25rem] text-sm" data-result></p>
 			</form>

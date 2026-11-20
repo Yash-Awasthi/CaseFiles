@@ -1,4 +1,5 @@
 ---
+import { chrome } from '../../lib/i18n/chrome';
 /**
  * Dossier — one challenge layout, extracted from the route (m1.4.2/m1.4.3) so the
  * layout and the route are separable and the route stays small. The markup is
@@ -67,10 +68,10 @@ const {
 							<span class={`rounded border px-2 py-0.5 font-mono text-[10px] tracking-[0.15em] ${ts.badge}`}>
 								{view.tier.toUpperCase()}
 							</span>
-							<span class="font-mono text-[10px] text-neutral-600 tracking-widest">{view.basePoints} PTS</span>
+							<span class="font-mono text-[10px] text-neutral-400 tracking-widest">{view.basePoints} PTS</span>
 						</div>
 						<div>
-							<p class="mb-0.5 font-mono text-[10px] tracking-[0.3em] text-neutral-500">CHALLENGE {slotLabel}</p>
+							<p class="mb-0.5 font-mono text-[10px] tracking-[0.3em] text-neutral-400">CHALLENGE {slotLabel}</p>
 							<h1 class="text-xl font-semibold tracking-tight text-neutral-100">{view.title}</h1>
 						</div>
 					</div>
@@ -89,20 +90,20 @@ const {
 				<!-- Meta strip -->
 				<div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-neutral-800 bg-neutral-950/40 px-6 py-3">
 					<div class="flex items-center gap-2 font-mono text-[10px]">
-						<span class="text-neutral-500">STATUS</span>
-						<span data-status class={isSolved ? 'text-neutral-500' : 'text-neutral-600'}>
+						<span class="text-neutral-400">STATUS</span>
+						<span data-status class={isSolved ? 'text-neutral-400' : 'text-neutral-400'}>
 							{isSolved ? 'SOLVED' : 'ACTIVE'}
 						</span>
 					</div>
 					<div class="flex items-center gap-2 font-mono text-[10px]">
-						<span class="text-neutral-500">TOKEN</span>
-						<span class="tracking-widest text-neutral-500">{gp.token}</span>
+						<span class="text-neutral-400">TOKEN</span>
+						<span class="tracking-widest text-neutral-400">{gp.token}</span>
 					</div>
 				</div>
 
 				<!-- Briefing block -->
 				<div class="px-6 py-6">
-					<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-500 uppercase">Briefing</p>
+					<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-400 uppercase">Briefing</p>
 					<div class="rounded border border-neutral-800 bg-neutral-950/60 p-5">
 						<pre class="whitespace-pre-wrap font-mono text-sm leading-relaxed text-neutral-300">{gp.prompt}</pre>
 					</div>
@@ -112,26 +113,26 @@ const {
 				<!-- Solved banner -->
 				{isSolved && (
 					<div class="mx-6 mb-5 rounded border border-neutral-800/50 bg-neutral-900/60 px-4 py-3">
-						<p class="font-mono text-[10px] text-neutral-600">Finding submitted. This challenge can no longer be scored.</p>
+						<p class="font-mono text-[10px] text-neutral-400">Finding submitted. This challenge can no longer be scored.</p>
 					</div>
 				)}
 
 				<!-- Hints section -->
 				<section class="border-t border-neutral-800 px-6 py-5" data-hints aria-label="Field assistance">
-					<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-500 uppercase">Field Assistance</p>
+					<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-400 uppercase">Field Assistance</p>
 					<ul class="mb-3 space-y-2" data-hint-list>
 						{revealedHints.map((h) => (
 							<li class="flex gap-3 rounded border border-neutral-800 bg-neutral-950/60 px-4 py-3" data-hint-number={h.hintNumber}>
-								<span class="mt-0.5 shrink-0 font-mono text-[10px] text-neutral-600 uppercase">H{h.hintNumber}</span>
+								<span class="mt-0.5 shrink-0 font-mono text-[10px] text-neutral-400 uppercase">H{h.hintNumber}</span>
 								<span class="text-sm text-neutral-400 leading-relaxed">{h.text}</span>
 							</li>
 						))}
 					</ul>
 					{isCurrent && nextHint <= MAX_HINTS && (
 						<button type="button" data-hint-button data-next-hint={nextHint}
-							class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500">
+							class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase transition-colors hover:text-neutral-300">
 							Request hint {nextHint}
-							<span class="ml-1 text-neutral-600">— halves this challenge's score</span>
+							<span class="ml-1 text-neutral-400">— halves this challenge's score</span>
 						</button>
 					)}
 				</section>
@@ -139,25 +140,26 @@ const {
 				<!-- Submit section -->
 				{isCurrent && (
 					<div class="border-t border-neutral-800 px-6 py-6">
-						<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-500 uppercase">Submit Finding</p>
-						<form data-submit-form>
+						<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-400 uppercase">{chrome.submitFinding}</p>
+						<form data-submit-form method="post" action="/api/submit?format=html">
+							<input type="hidden" name="slot" value={slotNumber} />
 							<div class="flex gap-3">
 								<input type="text" name="answer" autocomplete="off" spellcheck="false"
-									placeholder="Enter your answer…" aria-label="Your answer"
-									class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-4 py-2.5 text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"/>
+									placeholder="Enter your answer…" aria-label={chrome.answerLabel}
+									class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-4 py-2.5 text-sm text-neutral-200 placeholder-neutral-400 transition-colors focus:border-neutral-500 focus:outline-none"/>
 								<button type="submit"
 									class="rounded border border-neutral-700 bg-neutral-800 px-6 py-2.5 text-sm font-medium text-neutral-300 transition-colors hover:border-neutral-600 hover:bg-neutral-700 hover:text-neutral-100">
-									Submit
+									{chrome.submit}
 								</button>
 							</div>
-							<p class="mt-3 min-h-[1.25rem] font-mono text-[10px] text-neutral-600" data-result aria-live="polite"></p>
+							<p class="mt-3 min-h-[1.25rem] font-mono text-[10px] text-neutral-400" data-result aria-live="polite"></p>
 						</form>
 					</div>
 				)}
 
 			</article>
 
-			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span>BLACKWOOD INVESTIGATIVE BUREAU</span>
 				<span>FILE 71-C · {new Date().getFullYear()}</span>
 			</div>

@@ -133,9 +133,36 @@ export async function createAnnouncement(
 	return { id: inserted[0].id };
 }
 
+/** How long an announcement can be undone. Long enough to catch a typo, short enough that players have not read and acted on it without the operator knowing. */
+export const ANNOUNCEMENT_UNDO_SECONDS = 60;
+
+/**
+ * Undo an announcement inside the undo window (m4.3). Returns what happened instead
+ * of throwing, because the admin route reports it: `not_found`, `expired`, or
+ * `deleted`. Deleting is audited — the undo itself is part of the event record.
+ */
+export async function deleteAnnouncement(
+	db: DB,
+	params: { eventId: number; id: number; now?: Date },
+): Promise<{ result: 'deleted' | 'not_found' | 'expired' }> {
+	const row = await db
+		.select({ id: announcements.id, createdAt: announcements.createdAt })
+		.from(announcements)
+		.where(and(eq(announcements.id, params.id), eq(announcements.eventId, params.eventId)))
+		.get();
+	if (!row) return { result: 'not_found' };
+
+	const now = params.now ?? new Date();
+	const ageSeconds = (now.getTime() - row.createdAt.getTime()) / 1000;
+	if (ageSeconds > ANNOUNCEMENT_UNDO_SECONDS) return { result: 'expired' };
+
+	await db.delete(announcements).where(eq(announcements.id, row.id));
+	await audit(db, params.eventId, ADMIN_ACTIONS.announcementUndone, { announcementId: row.id });
+	return { result: 'deleted' };
+}
+
 /** Event-scoped announcements (newest first). Also used by participant fetch. */
-export async function listAnnouncements(db: DB, eventId: number) {
-	return db
+export async function listAnnouncements(db: DB, eventId: number) {	return db
 		.select({ id: announcements.id, message: announcements.message, createdAt: announcements.createdAt })
 		.from(announcements)
 		.where(eq(announcements.eventId, eventId))
@@ -256,4 +283,53 @@ export async function listAuditLog(db: DB, eventId: number, limit = 50) {
 		.where(eq(adminActions.eventId, eventId))
 		.orderBy(desc(adminActions.createdAt))
 		.limit(limit);
+}
+
+/**
+ * Manual standing adjustment (m4.5): the review step between FROZEN and
+ * RESULTS_PUBLISHED where a human corrects a score by hand — a confirmed
+ * collusion case, a slot judged ambiguous. Refused once results are published:
+ * after that the public standings are the record.
+ *
+ * The score is replaced, not added, and the previous value goes into the audit
+ * payload so the correction is reversible from the log alone.
+ */
+export const ADJUSTABLE_STATES = ['FROZEN', 'REVIEW'] as const;
+/** 10,000 points in milli-points. Nothing legitimate is above the whole ladder. */
+export const MAX_STANDING = 10_000_000;
+
+export type StandingErrorCode = 'not_adjustable_state' | 'participant_not_found' | 'invalid_score';
+
+export class StandingError extends Error {
+	constructor(readonly code: StandingErrorCode) {
+		super(code);
+	}
+}
+
+export async function adjustStanding(
+	db: DB,
+	params: { event: EventRow; participantId: number; score: number; reason: string },
+): Promise<{ previousScore: number; score: number }> {
+	if (!(ADJUSTABLE_STATES as readonly string[]).includes(params.event.state)) {
+		throw new StandingError('not_adjustable_state');
+	}
+	if (!Number.isInteger(params.score) || params.score < 0 || params.score > MAX_STANDING) {
+		throw new StandingError('invalid_score');
+	}
+
+	const row = await db
+		.select({ id: participants.id, score: participants.score })
+		.from(participants)
+		.where(and(eq(participants.id, params.participantId), eq(participants.eventId, params.event.id)))
+		.get();
+	if (!row) throw new StandingError('participant_not_found');
+
+	await db.update(participants).set({ score: params.score }).where(eq(participants.id, row.id));
+	await audit(db, params.event.id, ADMIN_ACTIONS.standingAdjust, {
+		participantId: row.id,
+		previousScore: row.score,
+		score: params.score,
+		reason: params.reason.slice(0, 200),
+	});
+	return { previousScore: row.score, score: params.score };
 }

@@ -21,6 +21,27 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
+  // CSP (m6.2): Astro hashes the inline hydration bootstrap it emits, so the policy
+  // can forbid inline script execution without 'unsafe-inline'. Style attributes are
+  // used by the paper-document components, so styles keep 'unsafe-inline' — a style
+  // attribute cannot exfiltrate a session.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "connect-src 'self'",
+        "font-src 'self' data:",
+        "object-src 'none'",
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+      styleDirective: { resources: ["'self'", "'unsafe-inline'"] },
+      scriptDirective: { resources: ["'self'"], strictDynamic: false },
+    },
+  },
+
   // `passthrough` image service → no `IMAGES` binding required at deploy time.
   adapter: cloudflare({
     imageService: 'passthrough',

@@ -36,16 +36,16 @@ const LABEL: Record<string, string> = {
 		</header>
 
 		<section aria-label="Events">
-			<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-600 uppercase">Open investigations</p>
+			<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-400 uppercase">Open investigations</p>
 			{open.length === 0 ? (
-				<p class="text-sm text-neutral-500">No investigation is open right now.</p>
+				<p class="text-sm text-neutral-400">No investigation is open right now.</p>
 			) : (
 				<ul class="space-y-2">
 					{open.map((e) => (
 						<li>
 							<a href={`/${e.slug}/login`} class="flex items-center justify-between rounded border border-neutral-800 bg-neutral-900/60 px-4 py-3 hover:border-neutral-600">
 								<span>{e.name}</span>
-								<span class={`font-mono text-[10px] tracking-[0.15em] uppercase ${e.state === 'LIVE' ? 'text-emerald-400' : 'text-neutral-500'}`}>{LABEL[e.state]}</span>
+								<span class={`font-mono text-[10px] tracking-[0.15em] uppercase ${e.state === 'LIVE' ? 'text-emerald-400' : 'text-neutral-400'}`}>{LABEL[e.state]}</span>
 							</a>
 						</li>
 					))}
@@ -53,6 +53,6 @@ const LABEL: Record<string, string> = {
 			)}
 		</section>
 
-		<p class="font-mono text-[10px] text-neutral-500">Sign in with your roll number and the access code your organiser gave you.</p>
+		<p class="font-mono text-[10px] text-neutral-400">Sign in with your roll number and the access code your organiser gave you.</p>
 	</main>
 </Layout>

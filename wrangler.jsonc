@@ -23,6 +23,11 @@
 			"migrations_pattern": "migrations/*/migration.sql"
 		}
 	],
+	// Generated evidence (PNG / WAV / text) is immutable for a given
+	// (event, secret version, roster, participant, slot, name). Optional on purpose:
+	// the route degrades to generating whenever the binding is absent, so a preview
+	// environment without a bucket still serves evidence.
+	"r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "case-files-artifacts" }],
 	"durable_objects": {
 		"bindings": [{ "name": "EVENT_LIVE", "class_name": "EventLive" }]
 	},
@@ -32,6 +37,7 @@
 		{ "name": "LOGIN_ROLL_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
 		{ "name": "LOGIN_IP_LIMITER", "namespace_id": "1002", "simple": { "limit": 200, "period": 60 } },
 		{ "name": "PLAYER_ACTION_LIMITER", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } },
-		{ "name": "ADMIN_LOGIN_LIMITER", "namespace_id": "1004", "simple": { "limit": 10, "period": 60 } }
+		{ "name": "ADMIN_LOGIN_LIMITER", "namespace_id": "1004", "simple": { "limit": 10, "period": 60 } },
+		{ "name": "PRACTICE_LIMITER", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } }
 	]
 }

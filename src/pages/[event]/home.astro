@@ -1,4 +1,5 @@
 ---
+import { chrome } from '../../lib/i18n/chrome';
 import Layout from '../../layouts/Layout.astro';
 import { createDb } from '../../lib/db/client';
 import { getEnv } from '../../lib/runtime';
@@ -9,6 +10,7 @@ import { challenges, solves } from '../../lib/db/schema';
 import { getChallengeBySlot } from '../../lib/challenges';
 import { CASEBOOK } from '../../../challenges/shared/casebook';
 import { getCodename } from '../../../challenges/shared/codenames';
+import { teamOf } from '../../lib/teams';
 
 export const prerender = false;
 
@@ -28,6 +30,8 @@ const timing = getEventTiming(event, now);
 
 const roll = auth.participant.rollNumber;
 const codename = getCodename(roll);
+// Team events are optional: a solo player simply has no team line.
+const team = await teamOf(db, event.id, roll);
 const current = auth.participant.currentChallenge;
 
 // The casebook: one log entry per solved slot, in case order.
@@ -77,16 +81,17 @@ else view = 'ended'; // FROZEN or expired-LIVE
 			<p class="text-xs uppercase tracking-[0.3em] text-emerald-400">{event.name}</p>
 			<form method="POST" action="/api/auth/logout">
 				<input type="hidden" name="redirect" value={`/${slug}/login`} />
-				<button type="submit" class="text-xs text-neutral-500 hover:text-neutral-300">Log out</button>
+				<button type="submit" class="text-xs text-neutral-400 hover:text-neutral-300">{chrome.logout}</button>
 			</form>
 		</div>
 
 		{view === 'waiting' && (
 			<div class="flex flex-col gap-3">
-				<h1 class="text-2xl font-semibold">Waiting room</h1>
-				<p class="text-neutral-400">The competition has not started yet. This page updates on refresh.</p>
+				<h1 class="text-2xl font-semibold">{chrome.waitingRoom}</h1>
+				<p class="text-neutral-400">{chrome.waitingRoomBody}</p>
 				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
 					<dt class="text-neutral-400">Investigator</dt><dd>{roll}</dd>
+					{team && <><dt class="text-neutral-400">Team</dt><dd>{team.name}{team.captainRoll === roll ? ' · captain' : ''}</dd></>}
 					<dt class="text-neutral-400">State</dt><dd>{event.state}</dd>
 					<dt class="text-neutral-400">Duration</dt><dd>{fmt(timing.durationSeconds)}</dd>
 				</dl>
@@ -95,12 +100,12 @@ else view = 'ended'; // FROZEN or expired-LIVE
 
 		{view === 'live' && (
 			<div class="flex flex-col gap-6" data-live-timer data-ends-at={timing.endsAt} data-server-now={timing.serverNow}>
-				<header class="flex items-end justify-between border-b border-neutral-800 pb-4">
+				<header class="flex flex-wrap items-end justify-between gap-3 border-b border-neutral-800 pb-4">
 					<div>
-						<p class="font-mono text-[10px] tracking-[0.3em] text-neutral-600 uppercase">{current >= 30 ? 'The Continuity' : 'Blackwood Investigative Bureau'} · Case 71-C</p>
+						<p class="font-mono text-[10px] tracking-[0.3em] text-neutral-400 uppercase">{current >= 30 ? 'The Continuity' : 'Blackwood Investigative Bureau'} · Case 71-C</p>
 						<h1 class="mt-1 text-2xl font-semibold">{completed ? 'Case 71-C is closed.' : 'The investigation is open.'}</h1>
 					</div>
-					<p class="text-right font-mono text-[10px] text-neutral-600">INV-{roll}<br /><span class="text-neutral-500">{codename}</span></p>
+					<p class="shrink-0 whitespace-nowrap text-right font-mono text-[10px] text-neutral-400">INV-{roll}<br /><span class="text-neutral-400">{codename}</span></p>
 				</header>
 
 				{completed ? (
@@ -115,7 +120,7 @@ else view = 'ended'; // FROZEN or expired-LIVE
 				) : (
 					<div class="flex flex-wrap items-center justify-between gap-4 rounded border border-neutral-800 bg-neutral-900/60 px-5 py-4">
 						<div>
-							<p class="font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">Current lead · Q{String(current).padStart(2, '0')} / 30</p>
+							<p class="font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">Current lead · Q{String(current).padStart(2, '0')} / 30</p>
 							<p class="mt-1 text-lg text-neutral-100">{lead}</p>
 						</div>
 						<a href={`/${slug}/challenge/${current}`} class="rounded bg-emerald-500 px-4 py-2 text-sm font-semibold text-neutral-950 hover:bg-emerald-400">
@@ -126,7 +131,7 @@ else view = 'ended'; // FROZEN or expired-LIVE
 
 				<div class="flex items-center justify-between gap-4">
 					<p class="font-mono text-4xl tabular-nums" data-remaining>{fmt(timing.remainingSeconds)}</p>
-					<p class="text-right font-mono text-[10px] leading-relaxed text-neutral-600">remaining<br />server time is authoritative</p>
+					<p class="text-right font-mono text-[10px] leading-relaxed text-neutral-400">{chrome.remaining}<br />{chrome.serverTimeNote}</p>
 				</div>
 
 				<ol class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3" aria-label="Case files by act">
@@ -134,7 +139,7 @@ else view = 'ended'; // FROZEN or expired-LIVE
 						const reached = current >= act.from;
 						return (
 							<li>
-								<p class={`mb-1.5 font-mono text-[9px] tracking-[0.25em] uppercase ${reached ? 'text-neutral-400' : 'text-neutral-600'}`}>
+								<p class={`mb-1.5 font-mono text-[9px] tracking-[0.25em] uppercase ${reached ? 'text-neutral-400' : 'text-neutral-400'}`}>
 									{reached ? act.name : '— sealed —'}
 								</p>
 								<ol class="flex gap-1">
@@ -154,14 +159,14 @@ else view = 'ended'; // FROZEN or expired-LIVE
 				</ol>
 
 				<section aria-label="Casebook">
-					<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-600 uppercase">Casebook — {entries.length} of 30 filed</p>
+					<p class="mb-3 font-mono text-[10px] tracking-[0.3em] text-neutral-400 uppercase">Casebook — {entries.length} of 30 filed</p>
 					{entries.length === 0 ? (
-						<p class="text-sm text-neutral-500">Nothing filed yet. The first lead is waiting.</p>
+						<p class="text-sm text-neutral-400">Nothing filed yet. The first lead is waiting.</p>
 					) : (
 						<ol class="space-y-3">
 							{entries.map((e) => (
 								<li class="border-l border-neutral-800 pl-4">
-									<a href={`/${slug}/challenge/${e.slot}`} class="font-mono text-[10px] tracking-[0.15em] text-neutral-500 uppercase hover:text-neutral-300">Q{String(e.slot).padStart(2, '0')} · {e.title}</a>
+									<a href={`/${slug}/challenge/${e.slot}`} class="font-mono text-[10px] tracking-[0.15em] text-neutral-400 uppercase hover:text-neutral-300">Q{String(e.slot).padStart(2, '0')} · {e.title}</a>
 									<p class="mt-0.5 text-sm leading-relaxed text-neutral-300">{e.text}</p>
 								</li>
 							))}

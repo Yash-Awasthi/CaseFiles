@@ -86,8 +86,8 @@ enhancement, which is backwards.
 Because the window is 3 hours and the budget is 10.8 s:
 
 - A missed probe during an event is **an incident**, opened in the runbook
-  (`docs/RUNBOOK.md`, live-event section), not a budget line.
+  (`docs/RUNBOOK-EVENT.md`, live-event section), not a budget line.
 - After the event, the only retro question that matters is whether the failure was
-  ours (code) or the platform's (Workers/D1). If ours, it becomes a work item in
+  ours (code) or the platform's (Workers/D1). If ours, it becomes an open item in
   `plan.md`. If the platform's, note it and move on — no amount of our engineering
   buys back a 10-second budget.

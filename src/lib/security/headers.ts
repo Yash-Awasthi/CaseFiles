@@ -19,7 +19,9 @@ export interface SecurityHeadersConfig {
 
 const DEFAULT_CONFIG: SecurityHeadersConfig = {
   hsts: true,
-  csp: true,
+  // CSP is emitted by Astro (nonce/hash-based); see astro.config.mjs. Keeping a
+  // second policy here would be the weaker one and is not needed.
+  csp: false,
   frameOptions: true,
 };
 

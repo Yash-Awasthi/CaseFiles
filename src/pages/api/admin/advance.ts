@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { guardAdmin, adminJson } from '../../../lib/admin/guard';
 import { advanceSchema } from '../../../lib/validation/admin';
-import { markEventReady, startEvent, beginEventReview, publishEventResults, archiveEvent } from '../../../lib/event/state';
+import { markEventReady, beginEventReview, publishEventResults, archiveEvent } from '../../../lib/event/state';
+import { startEventChecked } from '../../../lib/event/start';
 import { getEnv } from '../../../lib/runtime';
 import { syncLive } from '../../../lib/live';
 import { logError, logEvent } from '../../../lib/observability/log';
@@ -19,7 +20,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 	try {
 		switch (parsed.data.action) {
 			case 'ready': await markEventReady(g.db, id); break;
-			case 'start': await startEvent(g.db, id); break;
+			case 'start': await startEventChecked(g.db, getEnv(), id); break;
 			case 'review': await beginEventReview(g.db, id); break;
 			case 'publish': await publishEventResults(g.db, id); break;
 			case 'archive': await archiveEvent(g.db, id); break;

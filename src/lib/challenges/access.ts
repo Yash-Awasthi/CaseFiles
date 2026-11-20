@@ -42,6 +42,24 @@ export function getChallengeAccessStatus(
 	return 'locked';
 }
 
+/**
+ * Same classification, but a slot with a solve row is `solved` even when it is
+ * the frontier.
+ *
+ * `currentChallenge` saturates at TOTAL_SLOTS, so a finished player's slot 30
+ * stays 'current' forever and the page would keep offering an answer form for a
+ * slot they already solved (m5.4 ending state). The solve row is the authority.
+ */
+export function getChallengeAccessStatusFor(
+	participant: Pick<ParticipantRow, 'currentChallenge'>,
+	slot: number,
+	solvedSlots: ReadonlySet<number>,
+): ChallengeAccessStatus {
+	if (!isValidSlot(slot)) throw new InvalidSlotError(`invalid slot: ${slot}`);
+	if (solvedSlots.has(slot)) return 'solved';
+	return getChallengeAccessStatus(participant, slot);
+}
+
 /** May the participant open this slot (current or previously-solved)? */
 export function canAccessChallenge(
 	participant: Pick<ParticipantRow, 'currentChallenge'>,

@@ -25,5 +25,5 @@ for (const f of files) {
   for (const p of FORBIDDEN) if (c.includes(p)) hits.push(`${f}: ${p}`);
   for (const s of secretValues) if (s && c.includes(s)) hits.push(`${f}: <secret-value>`);
 }
-if (hits.length) { console.error('PRIVACY SCRUB FAILED:\n' + hits.join('\n')); process.exit(1); }
+if (hits.length) { console.error(`PRIVACY SCRUB FAILED:\n${hits.join('\n')}`); process.exit(1); }
 console.log(`Privacy scrub OK — scanned ${files.length} static replay files, no prohibited data.`);

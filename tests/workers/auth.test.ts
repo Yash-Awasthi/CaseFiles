@@ -24,7 +24,8 @@ import {
 } from '../../src/lib/auth/sessions';
 import { isLoginAllowed } from '../../src/lib/auth/authenticate';
 import { allowAttempt, hashIp, recordFailure } from '../../src/lib/auth/rate-limit';
-import { FAILURE_AUDIT_WINDOW_SECONDS } from '../../src/lib/auth/constants';
+import { checkLoginLimits } from '../../src/lib/auth/login-gate';
+import { FAILURE_AUDIT_WINDOW_SECONDS, RATE_LIMIT_PERIOD_SECONDS } from '../../src/lib/auth/constants';
 
 async function setup(
 	db: Db,
@@ -281,5 +282,71 @@ describe('rate limiting', () => {
 		expect(h1).not.toBe(h3);
 		expect(h1).not.toContain(ip);
 		expect(h1).toHaveLength(64);
+	});
+
+	/**
+	 * m3.6.2. The decision is the binding and the row is an audit trail, so the two
+	 * tests that matter are: a refusal is still recorded, and a success changes
+	 * nothing about what was recorded. The old suite only proved the binding counts.
+	 */
+	it('audits a refused attempt without spending a credential check', async () => {
+		const { ev } = await setup(db);
+		const rollKey = { eventId: ev.id, scope: 'roll' as const, subject: '25115000' };
+		const ipKey = { eventId: ev.id, scope: 'ip' as const, subject: 'f'.repeat(64) };
+		const check = () =>
+			checkLoginLimits({
+				db,
+				rollLimiter: env.LOGIN_ROLL_LIMITER,
+				ipLimiter: env.LOGIN_IP_LIMITER,
+				rollKey,
+				ipKey,
+			});
+
+		for (let i = 0; i < 10; i++) expect((await check()).allowed).toBe(true);
+		const refused = await check();
+		expect(refused.allowed).toBe(false);
+		expect(refused.retryAfterSeconds).toBe(RATE_LIMIT_PERIOD_SECONDS);
+
+		const rows = await db.select().from(loginRateLimit);
+		const rollRow = rows.find((r) => r.scope === 'roll');
+		expect(rollRow?.blockedCount).toBe(1);
+		expect(rollRow?.failureCount).toBe(0); // refused before any credential was read
+		// Only the scope that refused is recorded: the IP limiter (200/min) still had
+		// room, and writing a row for it would invent a refusal that did not happen.
+		expect(rows.find((r) => r.scope === 'ip')).toBeUndefined();
+
+		// A second refusal in the same window is still audited, and does not reset
+		// the window start (which would make the count look like a fresh burst).
+		const windowStart = rollRow?.windowStart;
+		await check();
+		const again = (await db.select().from(loginRateLimit).all()).find(
+			(r) => r.scope === 'roll',
+		);
+		expect(again?.blockedCount).toBe(2);
+		expect(again?.windowStart).toEqual(windowStart);
+	});
+
+	it('does not clear or alter the audit trail on a successful login', async () => {
+		const { ev } = await setup(db);
+		const rollKey = { eventId: ev.id, scope: 'roll' as const, subject: '25115000' };
+		await recordFailure(db, rollKey);
+		await recordFailure(db, rollKey);
+
+		const before = (await db.select().from(loginRateLimit).all())[0];
+		expect(before.failureCount).toBe(2);
+
+		// A login with the correct credential: the limiter is consulted (and allows),
+		// and nothing is written.
+		const result = await checkLoginLimits({
+			db,
+			rollLimiter: env.LOGIN_ROLL_LIMITER,
+			ipLimiter: env.LOGIN_IP_LIMITER,
+			rollKey,
+			ipKey: null,
+		});
+		expect(result.allowed).toBe(true);
+
+		const after = (await db.select().from(loginRateLimit).all())[0];
+		expect(after).toEqual(before);
 	});
 });

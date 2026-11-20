@@ -27,7 +27,7 @@ function readFace(svg: string, cx: number, cy: number, s: number): RenderedFace 
   // The parting is the only vertical line stroked in skin tone.
   const vertical = [...svg.matchAll(/<line x1="([-\d.]+)" y1="[-\d.]+" x2="([-\d.]+)" y2="[-\d.]+" stroke="#[0-9a-f]{6}"/g)]
     .filter((m) => m[1] === m[2]);
-  if (vertical.length !== 1) throw new Error('expected exactly one parting line, saw ' + vertical.length);
+  if (vertical.length !== 1) throw new Error(`expected exactly one parting line, saw ${vertical.length}`);
   const partDx = Number(vertical[0][1]) - cx;
   const parting = Math.abs(partDx) < 1e-9 ? 'centre' : partDx < 0 ? 'left' : 'right';
   return { mole, scar, parting };

@@ -50,11 +50,11 @@ const {
 							<p class="font-mono text-[10px] font-medium tracking-[0.22em] text-neutral-400 uppercase">
 								Vale Collection Provenance Verification System
 							</p>
-							<p class="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+							<p class="mt-0.5 font-mono text-[10px] tracking-[0.1em] text-neutral-400">
 								Historical ownership records &nbsp;&middot;&nbsp; Blackwood access ref: {q11.recordRef}
 							</p>
 						</div>
-						<span class="rounded border border-neutral-800 px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] text-neutral-500 uppercase">
+						<span class="rounded border border-neutral-800 px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] text-neutral-400 uppercase">
 							Case 71-C
 						</span>
 					</div>
@@ -63,38 +63,38 @@ const {
 				<!-- Object record header -->
 				<div class="border-b border-neutral-800 bg-neutral-950/30 px-5 py-3">
 					<dl class="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-1 font-mono text-[11px]">
-						<dt class="text-neutral-500">Object</dt>
+						<dt class="text-neutral-400">Object</dt>
 						<dd class="text-neutral-400">Doll #6 &mdash; Untitled Figure (Commission)</dd>
-						<dt class="text-neutral-500">Catalogue ID</dt>
-						<dd class="text-neutral-500">VALE-M-1882-047</dd>
-						<dt class="text-neutral-500">Record ref</dt>
-						<dd class="text-neutral-600">{q11.recordRef}</dd>
-						<dt class="text-neutral-500">Query date</dt>
-						<dd class="text-neutral-600">2015-04-09</dd>
+						<dt class="text-neutral-400">Catalogue ID</dt>
+						<dd class="text-neutral-400">VALE-M-1882-047</dd>
+						<dt class="text-neutral-400">Record ref</dt>
+						<dd class="text-neutral-400">{q11.recordRef}</dd>
+						<dt class="text-neutral-400">Query date</dt>
+						<dd class="text-neutral-400">2015-04-09</dd>
 					</dl>
 				</div>
 
 				<!-- Verification status panel (populated by JS) -->
 				<div id="q11-status" class="border-b border-neutral-800 px-5 py-4">
-					<p class="font-mono text-[10px] tracking-[0.15em] text-neutral-500 uppercase">
+					<p class="font-mono text-[10px] tracking-[0.15em] text-neutral-400 uppercase">
 						Loading provenance records&hellip;
 					</p>
 				</div>
 
 				<!-- Ownership chain (populated by JS) -->
 				<div id="q11-chain" class="border-b border-neutral-800 px-5 py-5 min-h-[8rem]">
-					<p class="font-mono text-[10px] text-neutral-500">Querying archive&hellip;</p>
+					<p class="font-mono text-[10px] text-neutral-400">Querying archive&hellip;</p>
 				</div>
 
 				<!-- Re-check control -->
 				<div class="border-b border-neutral-800 bg-neutral-950/20 px-5 py-3 flex items-center justify-between">
-					<p class="font-mono text-[10px] text-neutral-500">
-						Verification scope controlled by browser storage (<code class="text-neutral-600">prov_clearance</code>)
+					<p class="font-mono text-[10px] text-neutral-400">
+						Verification scope controlled by browser storage (<code class="text-neutral-400">prov_clearance</code>)
 					</p>
 					<button
 						id="q11-refresh"
 						type="button"
-						class="font-mono text-[10px] tracking-[0.12em] text-neutral-600 uppercase transition-colors hover:text-neutral-400"
+						class="font-mono text-[10px] tracking-[0.12em] text-neutral-400 uppercase transition-colors hover:text-neutral-400"
 					>
 						Re-check record
 					</button>
@@ -108,8 +108,8 @@ const {
 					<ul class="space-y-2" data-hint-list>
 						{revealedHints.map((h) => (
 							<li class="flex gap-4" data-hint-number={h.hintNumber}>
-								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
-								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-400 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-400 leading-relaxed">{h.text}</span>
 							</li>
 						))}
 					</ul>
@@ -118,7 +118,7 @@ const {
 				<!-- Solved state -->
 				{isSolved && (
 					<div class="px-5 py-5">
-						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-400">
 							Suppressed owner identified. Provenance record filed. This entry is now read-only.
 						</p>
 					</div>
@@ -133,15 +133,15 @@ const {
 									type="button"
 									data-hint-button
 									data-next-hint={nextHint}
-									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase transition-colors hover:text-neutral-300"
 								>
 									Request assistance note {nextHint}
-									<span class="ml-1 text-neutral-600">&mdash; halves score</span>
+									<span class="ml-1 text-neutral-400">&mdash; halves score</span>
 								</button>
 							</div>
 						)}
 						<div>
-							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
 								Submit Suppressed Owner
 							</p>
 							<form
@@ -160,7 +160,7 @@ const {
 										spellcheck="false"
 										placeholder="Name of suppressed previous owner"
 										aria-label="Suppressed previous owner name"
-										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-600 transition-colors focus:border-neutral-500 focus:outline-none"
+										class="flex-1 rounded border border-neutral-700 bg-neutral-950 px-3 py-2 font-mono text-sm text-neutral-200 placeholder-neutral-400 transition-colors focus:border-neutral-500 focus:outline-none"
 									/>
 									<button
 										type="submit"
@@ -169,7 +169,7 @@ const {
 										Submit
 									</button>
 								</div>
-								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-400" data-result aria-live="polite"></p>
 							</form>
 						</div>
 					</div>
@@ -177,7 +177,7 @@ const {
 
 			</div>
 
-			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span>VALE COLLECTION PROVENANCE VERIFICATION SYSTEM</span>
 				<span>FILE 71-C</span>
 			</div>

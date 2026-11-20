@@ -78,7 +78,9 @@ async function advance(
 	}
 	const updated = await db
 		.update(events)
-		.set({ state: to })
+		// `ended_at` is stamped the first time the event leaves LIVE: retention is
+		// measured from when the event finished, not from when it was created.
+		.set(to === 'FROZEN' ? { state: to, endedAt: new Date() } : { state: to })
 		.where(and(eq(events.id, eventId), eq(events.state, event.state)))
 		.returning();
 	if (updated.length === 0) throw new Error('transition_conflict');

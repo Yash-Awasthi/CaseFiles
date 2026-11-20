@@ -30,9 +30,41 @@ export type SecretEnv = object;
  * binding. Future versions add e.g. `v2: 'EVENT_SECRET_V2'` alongside a new
  * `wrangler secret put EVENT_SECRET_V2`.
  */
+/**
+ * Version → runtime binding name. `v1` maps to the existing `EVENT_SECRET`
+ * binding. Future versions add e.g. `v2: 'EVENT_SECRET_V2'` alongside a new
+ * `wrangler secret put EVENT_SECRET_V2`.
+ *
+ * A version written as `event:<slug>` resolves to `EVENT_SECRET_<SLUG>` instead, so
+ * one deployment can host several events with a secret each (multi-event hosting).
+ * The slug is validated rather than trusted: it becomes part of a binding name.
+ */
 export const SECRET_VERSION_BINDINGS: Readonly<Record<string, string>> = {
 	v1: 'EVENT_SECRET',
 };
+
+/** Prefix that selects a per-event binding instead of a shared version. */
+export const EVENT_SCOPED_SECRET_PREFIX = 'event:';
+
+/** `event:case-files-2026` → `EVENT_SECRET_CASE_FILES_2026`. */
+export function bindingForSecretVersion(secretVersion: string): string {
+	if (secretVersion.startsWith(EVENT_SCOPED_SECRET_PREFIX)) {
+		const slug = secretVersion.slice(EVENT_SCOPED_SECRET_PREFIX.length);
+		if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+			throw new SecretResolutionError(
+				`Invalid event-scoped secret_version: ${JSON.stringify(secretVersion)}`,
+			);
+		}
+		return `EVENT_SECRET_${slug.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`;
+	}
+	const binding = SECRET_VERSION_BINDINGS[secretVersion];
+	if (!binding) {
+		throw new SecretResolutionError(
+			`Unknown secret_version: ${JSON.stringify(secretVersion)}`,
+		);
+	}
+	return binding;
+}
 
 /** Thrown when a secret version cannot be resolved. Never contains the secret. */
 export class SecretResolutionError extends Error {
@@ -50,12 +82,7 @@ export function resolveEventSecret(
 	env: SecretEnv,
 	secretVersion: string,
 ): Uint8Array {
-	const binding = SECRET_VERSION_BINDINGS[secretVersion];
-	if (!binding) {
-		throw new SecretResolutionError(
-			`Unknown secret_version: ${JSON.stringify(secretVersion)}`,
-		);
-	}
+	const binding = bindingForSecretVersion(secretVersion);
 	const value = (env as Record<string, unknown>)[binding];
 	if (typeof value !== 'string' || value.length === 0) {
 		// Report the binding NAME only — never the value.

@@ -77,8 +77,8 @@ sharing detectable" — is what is implemented (m1.3.3):
 What is *not* done, and why: adding a derived element to each fixed answer
 (m1.3.2) would change 10 puzzle answers, 10 module tests and the casebook prose in
 one pass, on a game that currently passes 615 tests. That change is deferred until
-detection data from a real event shows whether the sharing hole is actually used;
-`deviation:` recorded in plan.md.
+detection data from a real event shows whether the sharing hole is actually used.
+It is recorded as a deliberate deferral in `plan.md` §5, not an omission.
 
 ## Invariants this table relies on
 

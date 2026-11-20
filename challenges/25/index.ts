@@ -21,7 +21,7 @@ import { exactMatch } from '../../src/lib/challenges/validators';
 import { ALPHABETS } from '../../src/lib/crypto/constants';
 import type { ChallengeModule, GeneratedChallenge } from '../../src/lib/challenges/types';
 import { Gray, png } from '../shared/raster';
-import { noise } from '../shared/audio';
+import { noise, seedOf } from '../shared/audio';
 
 interface Public {
 	prompt: string;
@@ -76,7 +76,7 @@ export async function buildPhotograph(p: Q25Private): Promise<Uint8Array<ArrayBu
 	// The holder's thumb covers the hundreds digit.
 	img.ellipse(nx + 7 + 6 * (4 + no.length - 3) + 2, 206, 6, 10, 168);
 	// Grain and vignette.
-	const rnd = noise();
+	const rnd = noise(seedOf(p.answer));
 	for (let j = 0; j < 320; j++) for (let i = 0; i < 480; i++) {
 		const k = j * 480 + i;
 		const d2 = ((i - 240) ** 2 + (j - 160) ** 2) / 84_100;
@@ -151,6 +151,8 @@ const challenge: ChallengeModule<Public, Q25Private> = {
 	validate(instance, normalizedAnswer) {
 		return exactMatch(normalizedAnswer, instance.privateData.answer);
 	},
+
+	artifactNames: [FILE],
 
 	async artifact(instance, name) {
 		if (name !== FILE) return null;

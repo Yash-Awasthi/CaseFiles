@@ -65,7 +65,7 @@ if (update) {
 	}
 	writeFileSync(
 		BASELINE,
-		JSON.stringify(
+		`${JSON.stringify(
 			{
 				note: 'Biome lint diagnostics allowed today. --check fails on any increase; --update may only lower these numbers.',
 				generatedAt: new Date().toISOString(),
@@ -75,7 +75,7 @@ if (update) {
 			},
 			null,
 			2,
-		) + '\n',
+		)}\n`,
 	);
 	console.log(`${BASELINE} updated: ${now.files} files, ${JSON.stringify(now.severity)}`);
 	process.exit(0);

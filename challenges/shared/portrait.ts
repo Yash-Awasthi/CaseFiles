@@ -25,6 +25,30 @@ export interface FaceLook {
 export const sameMarks = (a: FaceMarks, b: FaceMarks) =>
 	a.mole === b.mole && a.scar === b.scar && a.parting === b.parting;
 
+/**
+ * The same three marks, in words.
+ *
+ * This is the text equivalent of the drawing (m4.4): a player who cannot inspect
+ * pixels can still compare a doll to six photographs, because the comparison is
+ * over three named attributes. Used for the SVG `<desc>` and by the audit in
+ * `src/lib/a11y/slot-reachability.ts`.
+ */
+export function describeMarks(marks: FaceMarks): string {
+	const mole = {
+		none: 'no distinguishing mark on the cheeks or chin',
+		'left-cheek': 'a mole on the left cheek',
+		'right-cheek': 'a mole on the right cheek',
+		chin: 'a mole on the chin',
+	}[marks.mole];
+	const scar = {
+		none: 'no scar',
+		'left-brow': 'a pale scar through the left eyebrow',
+		'right-brow': 'a pale scar through the right eyebrow',
+	}[marks.scar];
+	const parting = `hair parted ${marks.parting === 'centre' ? 'in the centre' : `to the ${marks.parting}`}`;
+	return `${mole}, ${scar}, ${parting}`;
+}
+
 /** One portrait centred at (cx, cy), head radius ~46 * scale. Returns SVG markup. */
 export function portrait(cx: number, cy: number, scale: number, marks: FaceMarks, look: FaceLook): string {
 	const s = scale;

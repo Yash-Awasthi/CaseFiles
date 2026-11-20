@@ -44,9 +44,9 @@ const {
 			data-slot={view.slot}
 		>
 			<!-- Investigation context strip -->
-			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-500">
+			<div class="mb-4 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span class="tracking-[0.1em] uppercase">Case 71-C · Q08 Lead — Auction Archive</span>
-				<span class="text-neutral-600">INV-{roll}</span>
+				<span class="text-neutral-400">INV-{roll}</span>
 			</div>
 
 			<!-- Legacy portal frame -->
@@ -95,6 +95,7 @@ const {
 						<div style="display: flex; gap: 8px; align-items: center;">
 							<input
 								id="q8-search-input"
+								aria-label="Search the catalogue"
 								type="text"
 								placeholder="Enter lot number or keyword…"
 								style="font-size: 12px; font-family: 'Courier New', monospace; border: 1px solid #b0aca0; background: #ffffff; color: #1e2028; padding: 4px 8px; flex: 1; outline: none;"
@@ -199,8 +200,8 @@ const {
 					<ul class="space-y-2" data-hint-list>
 						{revealedHints.map((h) => (
 							<li class="flex gap-4" data-hint-number={h.hintNumber}>
-								<span class="shrink-0 font-mono text-[10px] text-neutral-500 uppercase pt-px">Note {h.hintNumber}</span>
-								<span class="text-xs text-neutral-500 leading-relaxed">{h.text}</span>
+								<span class="shrink-0 font-mono text-[10px] text-neutral-400 uppercase pt-px">Note {h.hintNumber}</span>
+								<span class="text-xs text-neutral-400 leading-relaxed">{h.text}</span>
 							</li>
 						))}
 					</ul>
@@ -209,7 +210,7 @@ const {
 				<!-- Solved state -->
 				{isSolved && (
 					<div class="px-7 py-5">
-						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-500">
+						<p class="font-mono text-[10px] tracking-[0.1em] text-neutral-400">
 							Lot 47 origin confirmed. Catalogue record filed. This entry is now read-only.
 						</p>
 					</div>
@@ -224,15 +225,15 @@ const {
 									type="button"
 									data-hint-button
 									data-next-hint={nextHint}
-									class="font-mono text-[10px] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-500"
+									class="font-mono text-[10px] tracking-[0.1em] text-neutral-400 uppercase transition-colors hover:text-neutral-400"
 								>
 									Request assistance note {nextHint}
-									<span class="ml-1 text-neutral-600">— halves score</span>
+									<span class="ml-1 text-neutral-400">— halves score</span>
 								</button>
 							</div>
 						)}
 						<div>
-							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-600 uppercase">
+							<p class="mb-2.5 font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
 								Submit Lot 47 Origin
 							</p>
 							<form
@@ -260,7 +261,7 @@ const {
 										Submit
 									</button>
 								</div>
-								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-500" data-result aria-live="polite"></p>
+								<p class="mt-2 min-h-[1rem] font-mono text-[10px] text-neutral-400" data-result aria-live="polite"></p>
 							</form>
 						</div>
 					</div>
@@ -268,7 +269,7 @@ const {
 
 			</div>
 
-			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+			<div class="mt-6 flex items-center justify-between font-mono text-[10px] text-neutral-400">
 				<span>SOVEREIGN AUCTION HOUSE — VALE ESTATE CATALOGUE</span>
 				<span>FILE 71-C</span>
 			</div>

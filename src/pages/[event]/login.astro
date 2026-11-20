@@ -1,4 +1,5 @@
 ---
+import { chrome } from '../../lib/i18n/chrome';
 import Layout from '../../layouts/Layout.astro';
 import { createDb } from '../../lib/db/client';
 import { getEnv } from '../../lib/runtime';
@@ -57,7 +58,7 @@ const errorMessage = errorCode ? (ERROR_MESSAGES[errorCode] ?? 'Sign in failed.'
 				<form method="POST" action="/api/auth/login" class="flex flex-col gap-3">
 					<input type="hidden" name="eventSlug" value={slug} />
 					<label class="flex flex-col gap-1 text-sm">
-						<span class="text-neutral-400">Roll number</span>
+						<span class="text-neutral-400">{chrome.rollLabel}</span>
 						<input
 							name="rollNumber"
 							inputmode="numeric"
@@ -67,7 +68,7 @@ const errorMessage = errorCode ? (ERROR_MESSAGES[errorCode] ?? 'Sign in failed.'
 						/>
 					</label>
 					<label class="flex flex-col gap-1 text-sm">
-						<span class="text-neutral-400">Access code</span>
+						<span class="text-neutral-400">{chrome.codeLabel}</span>
 						<input
 							name="password"
 							type="password"
@@ -81,10 +82,15 @@ const errorMessage = errorCode ? (ERROR_MESSAGES[errorCode] ?? 'Sign in failed.'
 						type="submit"
 						class="mt-1 rounded-md bg-emerald-600 px-3 py-2 font-medium text-white hover:bg-emerald-500"
 					>
-						Sign in
+						{chrome.signIn}
 					</button>
 					<p class="min-h-5 text-center text-sm text-red-400" role="alert">{errorMessage}</p>
 				</form>
+				<p class="mt-4 text-center text-[11px] leading-relaxed text-neutral-400">
+					We store your roll number, a hash of your access code, a hashed IP address, your
+					submissions and their timings. Participant data is deleted 90 days after the event;
+					ask the organiser for a copy or for erasure.
+				</p>
 			</>
 		)}
 	</main>

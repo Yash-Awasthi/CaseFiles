@@ -49,7 +49,9 @@ beforeEach(async () => {
 });
 
 function ch(slot: number) {
-	return challengeBySlot.get(slot)!;
+	const row = challengeBySlot.get(slot);
+	if (!row) throw new Error(`no challenge row for slot ${slot}`);
+	return row;
 }
 
 describe('recordSolve persistence + idempotency', () => {
@@ -114,12 +116,14 @@ describe('recordSolve persistence + idempotency', () => {
 		const pid = participantIds[0];
 		await recordSolve(db, { event, participantId: pid, challengeId: ch(3).id, basePoints: ch(3).basePoints, hintUsed: true, solvedAt: new Date(STARTED.getTime() + 1234_000) });
 		const solveRow = await db.select().from(solves).where(eq(solves.participantId, pid)).get();
-		for (const v of [solveRow!.finalScore, solveRow!.timeFactor, solveRow!.hintFactor]) {
+		if (!solveRow) throw new Error('solve row missing');
+		for (const v of [solveRow.finalScore, solveRow.timeFactor, solveRow.hintFactor]) {
 			expect(typeof v).toBe('number');
 			expect(Number.isInteger(v)).toBe(true);
 		}
 		const p = await db.select({ score: participants.score }).from(participants).where(eq(participants.id, pid)).get();
-		expect(Number.isInteger(p!.score)).toBe(true);
+		if (!p) throw new Error('participant row missing');
+		expect(Number.isInteger(p.score)).toBe(true);
 	});
 });
 
@@ -161,4 +165,57 @@ describe('leaderboard + query paths', () => {
 		const counts = await getChallengeSolveCounts(db, event.id);
 		expect(counts.get(ch(1).id)).toBe(2);
 	});
+});
+
+describe('recompute path (m5.3)', () => {
+	/**
+	 * The cached `participants.score` is safe only while it equals the sum of the solve
+	 * rows. Order is what could break that: `recordSolve` adds to the cache and
+	 * `recomputeParticipantScore` sums rows, and the two must agree no matter which
+	 * challenge is solved first. A seeded shuffle keeps this deterministic while still
+	 * trying 100 different orders.
+	 */
+	it('recomputed total equals the incremental total for 100 random solve orders', async () => {
+		let state = 0x9e3779b9;
+		const next = () => {
+			state ^= state << 13;
+			state ^= state >>> 17;
+			state ^= state << 5;
+			return (state >>> 0) / 2 ** 32;
+		};
+		const shuffle = <T>(items: T[]): T[] => {
+			const copy = items.slice();
+			for (let i = copy.length - 1; i > 0; i--) {
+				const j = Math.floor(next() * (i + 1));
+				[copy[i], copy[j]] = [copy[j], copy[i]];
+			}
+			return copy;
+		};
+
+		const allChallenges = [...challengeBySlot.entries()].map(([slot, value]) => ({ slot, ...value }));
+		const participants = participantIds.slice(0, 100);
+		expect(participants).toHaveLength(100);
+
+		for (const participantId of participants) {
+			const picks = shuffle(allChallenges).slice(0, 5);
+			let expected = 0;
+			for (const pick of picks) {
+				const solvedAt = new Date(STARTED.getTime() + Math.floor(next() * event.durationSeconds) * 1000);
+				const { created, score } = await recordSolve(db, {
+					event,
+					participantId,
+					challengeId: pick.id,
+					basePoints: pick.basePoints,
+					hintUsed: next() < 0.5,
+					solvedAt,
+				});
+				expect(created).toBe(true);
+				expected += score.finalScore;
+			}
+			const recomputed = await recomputeParticipantScore(db, event.id, participantId);
+			expect(recomputed).toBe(expected);
+			const verify = await verifyParticipantScore(db, event.id, participantId);
+			expect(verify.consistent).toBe(true);
+		}
+	}, 120_000);
 });

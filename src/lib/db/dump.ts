@@ -88,7 +88,7 @@ export function buildRestoreSql(dump: Dump): string {
 		}
 	}
 	lines.push('PRAGMA foreign_keys = ON;');
-	return lines.join('\n') + '\n';
+	return `${lines.join('\n')}\n`;
 }
 
 /** Comparison form: same tables, same rows, row order normalised, timestamp dropped. */

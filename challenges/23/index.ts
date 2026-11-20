@@ -18,7 +18,7 @@
 import { oneOf } from '../../src/lib/challenges/validators';
 import { ALPHABETS } from '../../src/lib/crypto/constants';
 import type { ChallengeModule, GeneratedChallenge } from '../../src/lib/challenges/types';
-import { RATE, addSine, noise, paintText, wav } from '../shared/audio';
+import { RATE, addSine, noise, paintText, seedOf, wav } from '../shared/audio';
 
 interface Public {
 	prompt: string;
@@ -34,7 +34,7 @@ export const TEXT_START = 34;
 
 export function buildRecording(p: Q23Private): Uint8Array<ArrayBuffer> {
 	const buf = new Float32Array(SECONDS * RATE);
-	const rnd = noise();
+	const rnd = noise(seedOf(p.answer));
 	// Tape hiss plus 50 Hz hum, then muffled speech-like bursts (low-passed noise).
 	let lp = 0;
 	let env = 0;
@@ -105,6 +105,8 @@ const challenge: ChallengeModule<Public, Q23Private> = {
 		const a = instance.privateData.answer;
 		return oneOf(normalizedAnswer.replace(/\s+/g, ' '), [a, `box ${a}`, `daniel box ${a}`]);
 	},
+
+	artifactNames: [FILE],
 
 	artifact(instance, name) {
 		if (name !== FILE) return null;
