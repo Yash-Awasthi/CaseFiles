@@ -1,11 +1,11 @@
 {
   "note": "Coverage floor for `vitest --project=unit --coverage --coverage.include=src/lib/**`. --check fails below it; --update may only raise it.",
-  "measuredAt": "2026-11-24T09:13:29.689Z",
+  "measuredAt": "2026-11-28T07:52:23.683Z",
   "scope": "src/lib/** (unit project only; workerd tests cannot be instrumented)",
   "floor": {
-    "statements": 46,
-    "branches": 44.03,
-    "functions": 35.5,
-    "lines": 46.57
+    "statements": 49.6,
+    "branches": 44.8,
+    "functions": 44.2,
+    "lines": 50.25
   }
 }

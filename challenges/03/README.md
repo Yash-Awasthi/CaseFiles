@@ -78,7 +78,11 @@ validator strips (for example an `id:` prefix) must leave no trailing text.
 ## Verification
 
 - `tests/unit/challenge-page-context.test.ts`
+- `tests/unit/practice.test.ts`
 - `tests/unit/q30.test.ts`
+- `tests/unit/readiness-calibration.test.ts`
+- `tests/unit/readiness-source-assets.test.ts`
+- `tests/unit/session-token.test.ts`
 - `tests/workers/admin-ops.test.ts`
 - `tests/workers/admin.test.ts`
 - `tests/workers/auth.test.ts`

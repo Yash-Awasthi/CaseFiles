@@ -52,6 +52,7 @@ validator strips (for example an `id:` prefix) must leave no trailing text.
 ## Verification
 
 - `tests/unit/q16.test.ts`
+- `tests/unit/readiness-source-assets.test.ts`
 - `tests/workers/preflight.test.ts`
 
 Determinism is covered by `tests/unit/artefact-determinism.test.ts` for the slots

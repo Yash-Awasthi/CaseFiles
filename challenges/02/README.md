@@ -77,6 +77,7 @@ validator strips (for example an `id:` prefix) must leave no trailing text.
 - `tests/unit/challenge-page-context.test.ts`
 - `tests/unit/continuity.test.ts`
 - `tests/unit/instance-cache.test.ts`
+- `tests/unit/practice.test.ts`
 - `tests/unit/q20.test.ts`
 - `tests/unit/q22.test.ts`
 - `tests/unit/q23.test.ts`
@@ -87,6 +88,8 @@ validator strips (for example an `id:` prefix) must leave no trailing text.
 - `tests/unit/q28.test.ts`
 - `tests/unit/q29.test.ts`
 - `tests/unit/q30.test.ts`
+- `tests/unit/readiness-a11y-walk.test.ts`
+- `tests/unit/readiness-voices.test.ts`
 - `tests/unit/slot-a11y.test.ts`
 - `tests/workers/patterns.test.ts`
 - `tests/workers/practice.test.ts`

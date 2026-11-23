@@ -51,6 +51,7 @@ is aspirational. Times are for a 195-player event.
 
 ## 2. Before starting
 
+- [ ] Org readiness: `pnpm readiness --strict` exits 0. Absent on-call, asset, pentest or rehearsal evidence is a hard stop.
 - [ ] Confirm the admin password works: open `/admin`, log in, and check the
   overview shows the right participant count and no anti-cheat rows.
 - [ ] Confirm the event is `READY` and players reach the waiting room:

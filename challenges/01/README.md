@@ -80,7 +80,11 @@ validator strips (for example an `id:` prefix) must leave no trailing text.
 - `tests/unit/q19.test.ts`
 - `tests/unit/q28.test.ts`
 - `tests/unit/q30.test.ts`
+- `tests/unit/readiness-a11y-walk.test.ts`
+- `tests/unit/readiness-rehearsal.test.ts`
+- `tests/unit/readiness-voices.test.ts`
 - `tests/unit/slot-a11y.test.ts`
+- `tests/unit/slot-reachability.test.ts`
 - `tests/workers/multi-event.test.ts`
 - `tests/workers/patterns.test.ts`
 - `tests/workers/practice.test.ts`

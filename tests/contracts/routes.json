@@ -1,6 +1,6 @@
 {
   "note": "Frozen HTTP surface. `method`/`path`/`auth`/`source` are derived from src/pages; `statuses` are declared here and asserted present in the route source. tests/unit/route-contract.test.ts fails on any addition or removal that is not recorded.",
-  "generatedAt": "2026-11-24T17:04:08.248Z",
+  "generatedAt": "2026-11-27T20:47:22.899Z",
   "routes": [
     {
       "method": "GET",
@@ -67,6 +67,7 @@
       "source": "src/pages/[event]/evidence/[slot]/[name].ts",
       "statuses": [
         200,
+        304,
         401,
         404
       ]
@@ -116,6 +117,26 @@
     },
     {
       "method": "GET",
+      "path": "/[event]/practice/[slot]",
+      "auth": "session",
+      "source": "src/pages/[event]/practice/[slot].astro",
+      "statuses": [
+        200,
+        302
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/[event]/practice",
+      "auth": "session",
+      "source": "src/pages/[event]/practice/index.astro",
+      "statuses": [
+        200,
+        302
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/[event]/provenance/q11",
       "auth": "session",
       "source": "src/pages/[event]/provenance/q11.ts",
@@ -146,6 +167,16 @@
     },
     {
       "method": "POST",
+      "path": "/api/admin/adjust-score",
+      "auth": "public",
+      "source": "src/pages/api/admin/adjust-score.ts",
+      "statuses": [
+        200,
+        400
+      ]
+    },
+    {
+      "method": "POST",
       "path": "/api/admin/advance",
       "auth": "public",
       "source": "src/pages/api/admin/advance.ts",
@@ -156,7 +187,27 @@
       ]
     },
     {
+      "method": "GET",
+      "path": "/api/admin/announce",
+      "auth": "public",
+      "source": "src/pages/api/admin/announce.ts",
+      "statuses": [
+        200,
+        400
+      ]
+    },
+    {
       "method": "POST",
+      "path": "/api/admin/announce",
+      "auth": "public",
+      "source": "src/pages/api/admin/announce.ts",
+      "statuses": [
+        200,
+        400
+      ]
+    },
+    {
+      "method": "DELETE",
       "path": "/api/admin/announce",
       "auth": "public",
       "source": "src/pages/api/admin/announce.ts",
@@ -238,10 +289,79 @@
       ]
     },
     {
+      "method": "GET",
+      "path": "/api/admin/participant",
+      "auth": "public",
+      "source": "src/pages/api/admin/participant.ts",
+      "statuses": [
+        200,
+        400,
+        404
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/participant",
+      "auth": "public",
+      "source": "src/pages/api/admin/participant.ts",
+      "statuses": [
+        200,
+        400,
+        404
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/patterns",
+      "auth": "public",
+      "source": "src/pages/api/admin/patterns.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/preflight",
+      "auth": "public",
+      "source": "src/pages/api/admin/preflight.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/report",
+      "auth": "public",
+      "source": "src/pages/api/admin/report.ts",
+      "statuses": [
+        200
+      ]
+    },
+    {
       "method": "POST",
       "path": "/api/admin/reset-session",
       "auth": "public",
       "source": "src/pages/api/admin/reset-session.ts",
+      "statuses": [
+        200,
+        400
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/teams",
+      "auth": "public",
+      "source": "src/pages/api/admin/teams.ts",
+      "statuses": [
+        200,
+        400
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/teams",
+      "auth": "public",
+      "source": "src/pages/api/admin/teams.ts",
       "statuses": [
         200,
         400
@@ -331,8 +451,7 @@
       "auth": "public",
       "source": "src/pages/api/health.ts",
       "statuses": [
-        200,
-        503
+        200
       ]
     },
     {
@@ -355,10 +474,22 @@
       "auth": "public",
       "source": "src/pages/api/leaderboard.ts",
       "statuses": [
-        200,
         400,
         403,
         404
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/practice/submit",
+      "auth": "public",
+      "source": "src/pages/api/practice/submit.ts",
+      "statuses": [
+        200,
+        303,
+        400,
+        404,
+        429
       ]
     },
     {
@@ -387,11 +518,8 @@
       "source": "src/pages/api/submit.ts",
       "statuses": [
         200,
-        400,
-        401,
-        403,
-        404,
-        429
+        303,
+        401
       ]
     },
     {

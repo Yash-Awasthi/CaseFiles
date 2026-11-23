@@ -68,3 +68,40 @@ Recorded as decisions, not omissions:
   `deviation:` note in `docs/ANSWER-MODEL.md`.
 - CI timing check — the local numbers are in `docs/PERF.md`; CI runners differ, so the
   figure stays `needs-verify:` until it is measured on the runner.
+
+## 6. How these blocks are checked
+
+Every row above that needs a person, a licence, a budget or a real user also has a
+check under `scripts/lib/readiness/checks/`. A check reads `ops/readiness/<id>.json`
+and reports what is missing: absent evidence is MISSING, forged or simulated
+evidence is FAIL, and `pnpm readiness --strict` exits 1 until every row is
+satisfied. The rows stay `[ ]` because the check proves the block, not the work.
+
+- `--only <id>` loads one check file, so a check can be proven while others are
+  being written.
+
+- rows 1.1/1.4: `pnpm readiness --only voices --strict` names the two voicemail
+  voices and the tape absent, and fails a demo or non-commercial TTS licence.
+
+- row 2.2: `pnpm readiness --only rehearsal --strict` refuses simulated and
+  load-test substitutes and names the missing 50-player fault log.
+
+- row 2.1: `pnpm readiness --only oncall --strict` names the missing event window,
+  person, escalation contact and comms template.
+
+- row 2.3: `pnpm readiness --only pentest --strict` names the unbooked external
+  test and every scope area the self-test cannot cover.
+
+- rows 1.2/1.3/1.5: `pnpm readiness --only source-assets --strict` names each plate,
+  portrait and scan absent, and fails a file with no holder, licence or alt text.
+
+- row 4.1: `pnpm readiness --only calibration --strict` refuses a simulated report
+  and names every slot without 20 real solves.
+
+- row 3.1: `pnpm readiness --only cost-plan --strict` passes at $0.00 modelled
+  overage for 195 players and demands a recorded decision once it is not zero.
+
+- row 4.2: `pnpm readiness --only a11y-walk --strict` names Q18 and Q23 unwalked
+  and refuses an automated scanner in place of a screen-reader user.
+
+<!-- readiness-checks -->

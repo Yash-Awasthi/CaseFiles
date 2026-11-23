@@ -60,6 +60,8 @@ validator strips (for example an `id:` prefix) must leave no trailing text.
 - `tests/unit/artifact-cache.test.ts`
 - `tests/unit/continuity.test.ts`
 - `tests/unit/q23.test.ts`
+- `tests/unit/readiness-a11y-walk.test.ts`
+- `tests/unit/readiness-voices.test.ts`
 
 Determinism is covered by `tests/unit/artefact-determinism.test.ts` for the slots
 that build artefacts, and by the seeded generation path for the rest.
