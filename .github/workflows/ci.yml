@@ -55,6 +55,12 @@ jobs:
       - name: Run Astro checks
         run: pnpm astro check
 
+      # The workerd project reads its bindings from .dev.vars, which is gitignored:
+      # without it every route that resolves EVENT_SECRET fails. Same placeholders
+      # as the e2e job, on the runner only.
+      - name: Provide local dev secrets
+        run: cp .env.example .dev.vars
+
       # m1.6.4: the roster-wide crypto sweeps need the 120 s timeout and 4 workers
       # in vitest.config.ts. If this starts timing out on ubuntu, the suite has
       # genuinely outgrown the budget rather than the runner being unlucky.

@@ -256,7 +256,7 @@ async function main() {
 	// this run's copy is kept beside the event instead.
 	const exportPath = join('public', 'replay', 'leaderboard.json');
 	const before = existsSync(exportPath) ? readFileSync(exportPath) : null;
-	execSync(`"${process.execPath}" "scripts/export-leaderboard.mjs" "${SLUG}"`, { stdio: ['ignore', 'pipe', 'pipe'] });
+	execSync(`pnpm exec tsx scripts/export-leaderboard.ts "${SLUG}"`, { stdio: ['ignore', 'pipe', 'pipe'] });
 	const exported = readFileSync(exportPath, 'utf8');
 	mkdirSync(join('events', SLUG), { recursive: true });
 	writeFileSync(join('events', SLUG, 'rehearsal-leaderboard.json'), exported);

@@ -59,4 +59,6 @@ paths = [
 regexes = [
   '''dev-only-change-me-[0-9a-f]+''',
   '''scrub-bundle-not-a-secret-0+''',
+  # RFC 6455's sample handshake nonce, quoted in scripts/lib/ws-client.ts.
+  '''dGhlIHNhbXBsZSBub25jZQ==''',
 ]
