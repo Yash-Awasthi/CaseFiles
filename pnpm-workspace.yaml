@@ -2,6 +2,8 @@ allowBuilds:
   esbuild: true
   workerd: true
   sharp: false
+overrides:
+  ws: ^8.23.1
 minimumReleaseAgeExclude:
   - zod@4.6.7
   - '@vitest/mocker@5.0.4'
